@@ -14,7 +14,7 @@ Works on an 8 GB laptop or the Oracle Always Free VM. Optional high-end local mo
 [![Cost](https://img.shields.io/badge/cost-$0_lifetime-0ea5e9?style=for-the-badge)](#-cost--limits)
 [![Free](https://img.shields.io/badge/Free-No_subscription_·_No_login_required-FFDD00?style=for-the-badge&labelColor=111827)](#-free--no-subscription)
 
-**Free · No subscription · No login required** — for the lite stack (Ollama + Open WebUI + Oracle Always Free). Flagship local needs hardware only.
+**Free · No subscription · No login required (lite stack only)** — for the lite stack (Ollama + Open WebUI + Oracle Always Free). Flagship local needs hardware only. A public tunnel with Cloudflare Access requires login.
 
 [**📘 বাংলা গাইড**](./docs/SETUP-BANGLA.md) · [**📄 Word**](./DeepSeek-V4.1-Flash_Free_Lifetime_Setup_Bangla_Guide.docx) · [**🐞 Report a bug**](https://github.com/iamtanzir/DeepSeek-v4-1-Flash-Free/issues) · [**💖 Support**](https://www.supportkori.com/tanzirahmed)
 
@@ -31,7 +31,7 @@ weights, 8B active per token). It is not a 24 GB model.
 |---|---|---|---|
 | DeepSeek-V4.1-Flash `UD-IQ1_M` | ~259 GB | 288 GB | community 552B build |
 | DeepSeek-V4.1-Flash `UD-Q4_K_XL` | ~414 GB | 448 GB | Unsloth GGUF |
-| **Muse Spark Open 816B · UD-Q4_K_XL** | **~493 GB** | **512 GB+ or 4× Mac Studio** | Apple reference model (816B total / 42B active), 36.73 tok/s on 4× M5 Ultra; distinct from DeepSeek |
+| **Muse Spark Open 816B · UD-Q4_K_XL** | **~493 GB** | **512 GB+ single, or 2× M5 Ultra (512 GB each)** | Apple reference model (816B total / 42B active); Apple's speed benchmark used 4× M5 Ultra → 36.73 tok/s |
 | `MXFP4` | ~708 GB | 768 GB | highest precision |
 
 > 💡 A low-memory SSD-offload runtime can run 763B/816B models with 16–24 GB
@@ -41,10 +41,11 @@ weights, 8B active per token). It is not a 24 GB model.
 > ~18 GB storage and 16–32 GB memory; they run fully resident on Mac 32GB+ or
 > NVIDIA 24GB and do not need SSD offload. Device mapping is in the same doc.
 >
-> **InferSSD — The world's fastest SSD inference engine** (vendor claim). It
-> indexes expert weights on SSD, streams cache misses into memory on demand, and
-> schedules CPU/GPU work around weight residency. Vendor-published decode speedups
-> reach 17.8× vs llama.cpp on DGX Spark; not independently benchmarked here.
+> **InferSSD — "The world's fastest SSD inference engine"** is a vendor marketing
+> claim, not an independently verified fact. It indexes expert weights on SSD,
+> streams cache misses into memory on demand, and schedules CPU/GPU work around
+> weight residency. Vendor-published decode speedups reach 17.8× vs llama.cpp on
+> DGX Spark; **not independently benchmarked here**.
 >
 > **Run it here:** `./scripts/infer-ssd-setup.sh deepseek serve` →
 > `http://127.0.0.1:8080/v1` (OpenAI-compatible, no auth). Full guide in the doc above.
@@ -80,7 +81,11 @@ All models run in parallel, best answer is picked, final feedback goes to the ma
 
 ## 🧪 Offline AI Studio (Mac Only — recommended)
 
-Mac Studio (Apple Silicon) runs all models on one device: **DeepSeek 4.1 Flash & Coder**, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline. Mac only; Oracle and NVIDIA are excluded.
+A **Mac Studio with 512 GB or more** runs all listed models on one device:
+**DeepSeek 4.1 Flash & Coder**, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX),
+Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline. A **256 GB Mac Studio** runs the
+30B models and the lite stack, but **not** the 552B/816B flagship (IQ1_M needs
+~288 GB resident). Mac only; Oracle and NVIDIA are excluded.
 
 Full guide: [`offline-ai-studio/MAC-OFFLINE-SETUP.md`](./offline-ai-studio/MAC-OFFLINE-SETUP.md) · Scripts: `offline-ai-studio/scripts/mac-studio-setup.sh`
 
@@ -160,11 +165,21 @@ chmod +x scripts/*.sh
 | Setup | Fits |
 |---|---|
 | Mac Studio M3 Ultra 512 GB | IQ1_M / Q4 |
+| Mac Studio M5 Ultra 512 GB | IQ1_M / Q4 |
+| Mac Studio M5 Ultra 256 GB | ❌ flagship; use 30B models or API |
 | Threadripper + 256 GB DDR5 + 2× RTX 6000 Ada | IQ1_M |
 | 4× H100 80 GB (320 GB) | IQ1_M |
 | 6× H100 80 GB (480 GB) | Q4 |
 | Gaming laptop 16–24 GB VRAM | ❌ use lite or API |
 | Oracle Always Free 24 GB | ❌ use lite |
+
+**30B-class models (resident, no SSD offload)**
+
+| Model | Download | Min RAM/VRAM |
+|---|---|---|
+| Qwen3-Coder-30B | ~18 GB | 16–32 GB |
+| HIDra-30B GGUF | ~18 GB | 16–32 GB |
+| LOREA-30B (MLX) | ~18 GB | 16–32 GB (Apple Silicon only) |
 
 On macOS, use the **native Ollama app** for Metal acceleration; Docker on macOS
 has no GPU passthrough.
@@ -213,7 +228,7 @@ Change ports in `.env` (`WEBUI_PORT`, `OLLAMA_PORT`). Keep `OLLAMA_BIND=127.0.0.
 
 ## 🆓 Free · No subscription · No login required
 
-The lite stack needs no account, no subscription, and no login. Optional cloud pieces (Oracle, Cloudflare, HuggingFace) are also free at entry level. The flagship local model needs hardware only — no subscription.
+**The lite stack** needs no account, no subscription, and no login. Optional cloud pieces (Oracle, Cloudflare, HuggingFace) are also free at entry level. The flagship local model needs hardware only — no subscription. **A public hostname protected by Cloudflare Access requires login by design.**
 
 ## 🆓 Cost & limits
 
@@ -266,7 +281,8 @@ rclone config create r2 s3 provider=Cloudflare \
   endpoint=https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com acl=private
 
 ./scripts/backup-r2.sh --dry-run   # preview
-./scripts/backup-r2.sh             # stops containers, copies, restarts
+./scripts/backup-r2.sh             # WebUI data only; models excluded by default
+./scripts/backup-r2.sh --include-models   # opt in (lite/coder models only)
 ./scripts/restore-r2.sh --yes      # uses copy, never wipes local data
 ```
 
@@ -303,7 +319,7 @@ model the archive is 259–414 GB, so use a real external drive.
 Colab free is **not** lifetime hosting: ~12 h max, idle disconnect, VM wiped.
 The free T4 (16 GB) cannot load V4.1-Flash. The notebook runs `deepseek-r1:8b`.
 
-Notebook: `colab/colab-setup.ipynb` · Guide: `colab/README.md`.
+Notebook: `colab/colab-setup.ipynb` · Guide: `colab/README.md`. **The notebook runs `deepseek-r1:8b` (8B), not the 552B V4.1-Flash model.**
 
 ---
 
@@ -390,18 +406,32 @@ DeepSeek-v4-1-Flash-Free/
 ├─ docs/
 │  ├─ SETUP-FLASH.md
 │  ├─ SETUP-CODER.md
-│  └─ SETUP-BANGLA.md
+│  ├─ SETUP-BANGLA.md
+│  ├─ FINAL-HARDWARE-MODEL-LIST.md
+│  ├─ HARDWARE-SOFTWARE.md
+│  └─ SSD-OFFLOAD-RUNTIME.md
+├─ multi-agent/                  # council architecture + router + MCP config
+│  ├─ README.md
+│  ├─ CLUSTER-GUIDE.md
+│  ├─ router.py
+│  └─ router-config.json
+├─ offline-ai-studio/            # Mac-only offline studio
+│  ├─ README.md
+│  ├─ MAC-OFFLINE-SETUP.md
+│  └─ scripts/mac-studio-setup.sh
 └─ scripts/
    ├─ common.sh                  # shared helpers
    ├─ setup.sh / setup.ps1       # universal installer
    ├─ local-setup.sh / .ps1      # local high-end PC
    ├─ vps-setup.sh               # firewall + installer
    ├─ coder-setup.sh
+   ├─ qwen3-coder-setup.sh
+   ├─ infer-ssd-setup.sh / .ps1  # SSD-offload runtime
    ├─ doctor.sh / doctor.ps1     # read-only diagnostics
    ├─ quick-test.sh              # end-to-end smoke test
    ├─ backup-r2.sh / restore-r2.sh
    ├─ offline-download.sh
-   └─ push.sh
+   └─ push.sh                    # helper: pushes this repo to GitHub origin
 ```
 
 ---

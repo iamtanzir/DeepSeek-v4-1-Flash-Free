@@ -3,10 +3,12 @@
 #
 #   ./scripts/backup-r2.sh
 #   ./scripts/backup-r2.sh --dry-run
+#   ./scripts/backup-r2.sh --exclude-models     # WebUI data only (recommended for flagship)
+#   ./scripts/backup-r2.sh --include-models     # explicitly include models
 #
-# R2's free tier is 10 GB. That is fine for the lite/coder models and WebUI
-# data, but NOT for the ~259-414 GB flagship model. Use an external disk/NAS
-# for the flagship.
+# R2 free tier is 10 GB. Models are EXCLUDED by default to avoid uploading
+# 259-414 GB flagship weights. Opt in with --include-models. Use an external
+# disk/NAS for the flagship.
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,10 +16,18 @@ ROOT_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=common.sh
 . "$SCRIPT_DIR/common.sh"
 
+ASSUME_YES=0
 DRY_RUN=0
-if [ "${1:-}" = "--dry-run" ]; then
-  DRY_RUN=1
-fi
+INCLUDE_MODELS=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN=1 ;;
+    --include-models) INCLUDE_MODELS=1 ;;
+    --exclude-models) INCLUDE_MODELS=0 ;;
+    --yes | -y) ASSUME_YES=1 ;;
+    *) die "Unknown option: $arg (use --dry-run, --include-models, --exclude-models, --yes)" ;;
+  esac
+done
 
 COMPOSE=()
 load_env
@@ -47,8 +57,8 @@ fi
 
 rclone mkdir "${R2_REMOTE}:${BUCKET}" 2>/dev/null || true
 
-# Warn before filling the free tier.
-if [ -d "$MODELS_DIR" ]; then
+# Warn before filling the free tier (only when models are explicitly included).
+if [ "$INCLUDE_MODELS" = "1" ] && [ -d "$MODELS_DIR" ]; then
   MODEL_MB="$(du -sm "$MODELS_DIR" 2>/dev/null | awk '{print $1}')"
   if [ "${MODEL_MB:-0}" -gt 9000 ]; then
     warn "ollama-models is ${MODEL_MB} MB; the R2 free tier is 10 GB."
@@ -88,10 +98,12 @@ fi
 
 log "Backing up to ${R2_REMOTE}:${BUCKET}"
 
-if [ -d "$MODELS_DIR" ]; then
+if [ "$INCLUDE_MODELS" = "1" ] && [ -d "$MODELS_DIR" ]; then
   rclone sync "$MODELS_DIR" "${R2_REMOTE}:${BUCKET}/models-docker" "${RCLONE_FLAGS[@]}"
-  ok "Models copied"
-else
+  ok "Models copied (--include-models)"
+elif [ "$INCLUDE_MODELS" = "0" ]; then
+  log "Models excluded by default (use --include-models to back them up)"
+elif [ ! -d "$MODELS_DIR" ]; then
   warn "Skip: $MODELS_DIR not found"
 fi
 
