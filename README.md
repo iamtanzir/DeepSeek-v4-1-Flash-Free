@@ -34,6 +34,14 @@ Zero investment, copy-paste only.**
 
 ## ✨ Highlights
 
+| | Path A — Free forever | Path B — High-end local | Path C — Real model, no hardware |
+|---|---|---|---|
+| **Model** | `deepseek-r1:8b` / `deepseek-coder:6.7b-instruct` | `DeepSeek-V4.1-Flash` IQ1_M/Q4 | `DeepSeek-V4.1-Flash` via API |
+| **Hardware** | 8 GB RAM, any VPS, Oracle Free | 288 GB+ RAM/VRAM | any phone/laptop |
+| **Cost** | $0 | hardware only | per-token (cheap) |
+| **Setup** | `./scripts/setup.sh` | `./scripts/local-setup.sh --mode flagship --gpu` | `./scripts/setup.sh --mode api` |
+| **Lifetime** | ✅ | ✅ | as long as you keep the key |
+>>>>>>> eba4a44 (feat(offline-ai-studio): add HIDra/LOREA/Qwen/Wan/Guaardvark full setup)
 | | |
 |---|---|
 | ⚡ **Zero-setup start** — 1 copy-paste e Ollama + `deepseek-v4.1-flash` + Open WebUI ready. | 🌐 **Bengali-first guide** — সম্পূর্ণ বাংলা নির্দেশিকা (Word) included. |
