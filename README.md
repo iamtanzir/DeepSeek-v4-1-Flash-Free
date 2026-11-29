@@ -82,10 +82,12 @@ All models run in parallel, best answer is picked, final feedback goes to the ma
 ## 🧪 Offline AI Studio (Mac Only — recommended)
 
 A **Mac Studio with 512 GB or more** runs all listed models on one device:
-**DeepSeek 4.1 Flash & Coder**, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX),
-Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline. A **256 GB Mac Studio** runs the
-30B models and the lite stack, but **not** the 552B/816B flagship (IQ1_M needs
-~288 GB resident). Mac only; Oracle and NVIDIA are excluded.
+**DeepSeek-R1 8B & DeepSeek-Coder 6.7B (lite tier)**, Qwen3-Coder-30B, HIDra-30B,
+LOREA-30B (MLX), Qwen2.5-VL 7B, and the Wan 2.2 video model — $0 cloud, fully
+offline. **The 552B/816B flagship models need more:** DeepSeek 4.1 Flash (552B,
+IQ1_M) needs **288 GB+**; Muse Spark Open (816B) needs **512 GB+**. A **256 GB Mac
+Studio** runs the 30B models and the lite stack, but **not** the flagship. Mac
+only; Oracle and NVIDIA are excluded.
 
 Full guide: [`offline-ai-studio/MAC-OFFLINE-SETUP.md`](./offline-ai-studio/MAC-OFFLINE-SETUP.md) · Scripts: `offline-ai-studio/scripts/mac-studio-setup.sh`
 
