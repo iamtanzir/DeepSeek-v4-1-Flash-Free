@@ -3,7 +3,7 @@ set -euo pipefail
 # Offline AI Studio — Mac Studio (Apple Silicon) setup
 # Models: HIDra-30B (uncensored GGUF) + LOREA-cyber-coder-30B (MLX) + Qwen2.5-VL + Wan 2.2
 # Framework: Guaardvark (self-hosted, no cloud API)
-# Hardware: Mac Studio M5/M6 Ultra 128GB+ (MLX-optimized)
+# Hardware: Mac Studio M5 Ultra (up to 512GB) or Mac mini M6 (up to 32GB), MLX-optimized
 
 echo "=== Offline AI Studio — Mac Studio Setup ==="
 

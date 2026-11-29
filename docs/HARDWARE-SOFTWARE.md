@@ -4,7 +4,7 @@
 
 | Component | Path A (Free forever) | Path B (High-end local) | Path C (Cloud/API) | Offline AI Studio |
 |---|---|---|---|---|
-| **CPU** | 2 vCPU (Oracle Ampere ARM) | Apple M5/M6 Ultra / x86_64 AVX2 | any | Mac Studio / RTX 4090/5090 |
+| **CPU** | 2 vCPU (Oracle Ampere ARM) | Apple M5 Ultra (Mac Studio) / M6 (Mac mini) / x86_64 AVX2 | any | Mac Studio / RTX 4090/5090 |
 | **RAM** | 8 GB+ (24 GB Oracle Free) | 128–256 GB unified | 4 GB (client only) | 128 GB+ / 24 GB VRAM |
 | **Storage** | 40 GB free (model 4–8 GB) | 500 GB+ NVMe SSD | 2 GB | 1 TB+ NVMe SSD |
 | **GPU** | none (CPU) | Apple Metal / NVIDIA CUDA | none | Apple Metal / NVIDIA CUDA |
@@ -14,7 +14,7 @@
 ### Device examples
 - **Laptop/Desktop:** Windows 10/11 (WSL2), macOS (Apple Silicon), Linux
 - **VPS/Cloud:** Oracle Always Free (Ampere ARM), Hostinger, Contabo, Hetzner, DigitalOcean
-- **Mac:** Mac Studio M5/M6 Ultra (128/256 GB) — MLX-optimized
+- **Mac:** Mac Studio M5 Ultra (128/256/512 GB) or Mac mini M6 (up to 32 GB) — MLX-optimized
 - **GPU PC:** RTX 4090/5090 (24 GB+ VRAM) — CUDA
 
 ## 2. Software (what you need)
@@ -55,7 +55,7 @@
 | Vision (screen/UI) | `qwen2.5-vl:7b` | Ollama / HF | 8 GB |
 | Uncensored payload (red-team) | HIDra-30B-A3B (GGUF) | HF (SAPSAN-SKLEP) | 24 GB+ |
 | Ethical cyber coder | LOREA-cyber-coder-30B (MLX) | HF (Soaperloafidksum) | 32 GB+ (Mac) |
-| Video gen | Wan 2.2 (5B) / LTX 2.5 | HF / diffusers | 24 GB+ VRAM |
+| Video gen | Wan 2.2 (5B) / LTX 2.5 | HF / diffusers | 24 GB+ unified memory or VRAM |
 
 ## 4. Quick decision
 - **No GPU, budget VPS** → Path A (`deepseek-r1:8b` / `deepseek-coder:6.7b`)

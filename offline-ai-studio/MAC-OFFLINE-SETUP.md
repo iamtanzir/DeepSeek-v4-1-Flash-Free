@@ -9,7 +9,7 @@
 - Cluster: 4x M5 Ultra, 816B model at 36.73 tok/s (Apple ML Research, 15 Oct 2026)
 
 ## Hardware (minimum)
-- **Mac Studio M4 Max / M5 Ultra / M6 Ultra** — 64 GB unified (minimum) / 128 GB+ (recommended) / 256 GB (best)
+- **Mac Studio M5 Ultra** — 128 GB recommended / 256 GB+ best (up to 512 GB). Mac mini M6 supports up to 32 GB and is limited to the `mac-32gb` profile.
 - **Storage:** 1 TB+ NVMe SSD (models ~100 GB+)
 - **OS:** macOS Sequoia 15+ (MLX + Metal)
 
@@ -72,7 +72,7 @@ docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway --name o
 
 Use the router to pick the right model for the task and device memory:
 `python multi-agent/router.py --profile mac-12gb --task code`
-Profiles: `mac-12gb`, `mac-32gb`, `mac-256gb`, `nvidia-24gb`, `oracle-24gb`.
+Profiles: `mac-12gb`, `mac-32gb`, `mac-256gb`, `mac-cluster-3`, `nvidia-24gb`, `oracle-24gb`.
 See [`multi-agent/README.md`](../multi-agent/README.md) for the full capability table.
 
 ## Quick test

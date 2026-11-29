@@ -36,14 +36,14 @@
 
 ## 4. Single-device scenarios (all models on one device)
 
-### A) Mac Studio 64 GB+ (recommended — all models)
+### A) Mac Studio 128 GB+ (recommended — all models resident)
 - ✅ DeepSeek 4.1 Flash + Coder 6.7b/33b
 - ✅ Qwen3-Coder-30B
 - ✅ HIDra-30B (GGUF via llama.cpp)
 - ✅ LOREA-30B (MLX native)
 - ✅ Qwen2.5-VL
 - ✅ Wan 2.2 (Metal, limited)
-- **Total RAM used:** ~80-100 GB (load on demand)
+- **Total RAM used:** ~80-100 GB (all resident needs 128 GB+; 64 GB works with on-demand sequential load only)
 
 ### B) Mac Studio 32 GB (budget Mac)
 - ✅ DeepSeek 4.1 Flash + Coder 6.7b
@@ -70,8 +70,8 @@
 - ❌ Wan 2.2 (requires GPU)
 
 ## 5. Best device for tomar project (all models)
-- **Mac Studio M5/M6 Ultra 128 GB+** — all models on one device, MLX + Metal, $0 cloud, fully offline
-- **Alternative:** Mac Studio 64 GB + NVIDIA RTX 4090 eGPU (LOREA MLX + Wan CUDA)
+- **Mac Studio M5 Ultra 128 GB+** — all models on one device, MLX + Metal, $0 cloud, fully offline
+- **Alternative:** Mac Studio M5 Ultra (LOREA MLX + Wan Metal) or a role-based cluster: Mac for LOREA + NVIDIA PC for Wan CUDA (Apple Silicon has no eGPU support)
 
 ## 6. Credits & Legal
 - DeepSeek 4.1 Flash / Coder © DeepSeek (@deepseek-ai)
