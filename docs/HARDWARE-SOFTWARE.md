@@ -21,7 +21,7 @@
 
 ### Core (all paths)
 - **Docker** (Docker Desktop on Windows/Mac, `docker.io` on Linux) — runs Ollama + Open WebUI
-- **Ollama** — model runtime (`ollama pull deepseek-v4.1-flash`)
+- **Ollama** — model runtime (e.g. `ollama pull deepseek-r1:8b`; V4.1-Flash needs GGUF/SSD path)
 - **Git** — clone repo
 - **curl** — download installer
 - **bash** (Linux/macOS) / **PowerShell** (Windows)

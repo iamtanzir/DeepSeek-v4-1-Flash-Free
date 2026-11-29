@@ -12,7 +12,14 @@ Source: https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-
 | Mac mini M6 (2 nm) | 12-core | 12-core + Neural Accelerators | up to 32GB unified | 170GB/s |
 | Mac Studio M5 Ultra (quad-die) | up to 36-core | up to 80-core + Neural Accelerators | up to 512GB unified | 1.2TB/s |
 
-Cluster reference: Apple ML Research (15 Oct 2026) demonstrated 4x M5 Ultra Mac Studios in tensor parallel running an 816B model at 36.73 tokens/s.
+Cluster reference: Apple ML Research (15 Oct 2026) demonstrated 4x M5 Ultra Mac Studios in tensor parallel running an 816B model at 36.73 tokens/s. For one large model Apple's reference is 4 Macs; this repo also uses a separate 3-Mac role cluster for independent tasks. Do not treat these as the same setup.
+
+### Cluster profiles (aligned)
+
+| Profile | Cluster | Use |
+|---|---|---|
+| `mac-cluster-3` | 3 Macs (12+32+256 GB) | role-based dispatch: code / vision+payload / video |
+| Apple reference | 4× M5 Ultra | one 816B model, 36.73 tok/s (tensor parallel) |
 Source: https://machinelearning.apple.com/research/mlx-distributed-inference
 
 ## Device profiles used by this project
@@ -21,7 +28,7 @@ Source: https://machinelearning.apple.com/research/mlx-distributed-inference
 |---|---|---|
 | `mac-12gb` | Mac 12GB | DeepSeek Coder 6.7B only |
 | `mac-32gb` | Mac mini M6 32GB class | Qwen2.5-VL (vision), HIDra-30B (payload), Wan 2.2 video — sequential load |
-| `mac-256gb` | Mac Studio M5 Ultra 256GB config | all models, video + large code + MLX models |
+| `mac-256gb` | Mac Studio M5 Ultra 256GB config | 30B-class + lite stack + video; **DeepSeek 4.1 Flash (552B) & Muse Spark (816B) need 512GB+ / cluster / SSD-offload** |
 | `mac-cluster-3` | 3-Mac role cluster | code node + vision/payload node + video node |
 
 Cluster command example:

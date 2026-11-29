@@ -28,8 +28,16 @@
     "mac-256gb": {
       "ram_gb": 256,
       "device": "Mac Studio 256GB",
-      "models": ["deepseek-v4.1-flash", "deepseek-coder:6.7b-instruct", "deepseek-coder:33b", "qwen3-coder:30b-a3b-instruct", "hidra-30b-a3b", "lorea-30b-a3b", "qwen2.5-vl:7b", "wan2.2-ti2v-5b"],
-      "loading": "all models resident or on-demand",
+      "models": ["deepseek-coder:6.7b-instruct", "deepseek-coder:33b", "qwen3-coder:30b-a3b-instruct", "hidra-30b-a3b", "lorea-30b-a3b", "qwen2.5-vl:7b", "wan2.2-ti2v-5b"],
+      "loading": "all 30B models resident; flagship via SSD-offload or API",
+      "video": true,
+      "offensive_30b": true
+    },
+    "mac-512gb": {
+      "ram_gb": 512,
+      "device": "Mac Studio M5 Ultra 512GB",
+      "models": ["deepseek-v4.1-flash", "deepseek-coder:6.7b-instruct", "deepseek-coder:33b", "qwen3-coder:30b-a3b-instruct", "hidra-30b-a3b", "lorea-30b-a3b", "qwen2.5-vl:7b", "wan2.2-ti2v-5b", "muse-spark-open:816b"],
+      "loading": "all models resident, including flagship",
       "video": true,
       "offensive_30b": true
     },

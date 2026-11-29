@@ -44,10 +44,13 @@ pip install mlx mlx-lm huggingface_hub
 # 2. Vision model
 ollama pull qwen2.5-vl:7b
 
-# 3. DeepSeek models
-ollama pull deepseek-v4.1-flash
+# 3. Lite DeepSeek models (Ollama)
+ollama pull deepseek-r1:8b
 ollama pull deepseek-coder:6.7b-instruct
 # optional (large): ollama pull deepseek-coder:33b
+# NOTE: deepseek-v4.1-flash (552B) is NOT on Ollama as a local tag.
+# Use the GGUF/SSD-offload path below (scripts/infer-ssd-setup.sh), a 512GB+
+# Mac Studio, or API mode. See docs/SSD-OFFLOAD-RUNTIME.md.
 
 # 4. Qwen3-Coder
 ollama pull qwen3-coder:30b-a3b-instruct   # if available; else download HF GGUF
