@@ -4,11 +4,8 @@
 
 # DeepSeek Free — v4.1 Flash & Coder
 
-**A free lifetime cloud setup — Ollama + Oracle Always Free / VPS + Open WebUI, public URL via Cloudflare Tunnel, backup via Cloudflare R2. 2 models in one repo: DeepSeek v4.1 Flash (chat) + DeepSeek Coder (code). 
-Zero investment, copy-paste only.**
 **A free, lifetime, self-hosted AI stack: Ollama + Open WebUI + Cloudflare Tunnel + R2 backup.
 Works on an 8 GB laptop or the Oracle Always Free VM. Optional high-end local mode for the real 552B DeepSeek-V4.1-Flash. Zero investment, copy-paste only.**
->>>>>>> origin/main
 
 [![GitHub](https://img.shields.io/badge/🚀_GITHUB-iamtanzir%2FDeepSeek--v4--1--Flash--Free-22d3ee?style=for-the-badge&logo=github&logoColor=white)](https://github.com/iamtanzir/DeepSeek-v4-1-Flash-Free)
 [![Version](https://img.shields.io/badge/version-1.1.0-8b5cf6?style=for-the-badge)](https://github.com/iamtanzir/DeepSeek-v4-1-Flash-Free/releases)
@@ -79,15 +76,14 @@ Full guide: [`offline-ai-studio/MAC-OFFLINE-SETUP.md`](./offline-ai-studio/MAC-O
 | **Cost** | $0 | hardware only | per-token (cheap) |
 | **Setup** | `./scripts/setup.sh` | `./scripts/local-setup.sh --mode flagship --gpu` | `./scripts/setup.sh --mode api` |
 | **Lifetime** | ✅ | ✅ | as long as you keep the key |
->>>>>>> eba4a44 (feat(offline-ai-studio): add HIDra/LOREA/Qwen/Wan/Guaardvark full setup)
+
+### Highlights
 | | |
-|---|---|
 | ⚡ **Zero-setup start** — 1 copy-paste e Ollama + `deepseek-v4.1-flash` + Open WebUI ready. | 🌐 **Bengali-first guide** — সম্পূর্ণ বাংলা নির্দেশিকা (Word) included. |
 | ☁️ **Oracle Always Free** — Ampere ARM 4 OCPU 24GB lifetime ফ্রি, no billing. | 🐳 **Docker-only** — host Ollama conflict nai, port 11434 safe. |
 | 🔒 **Cloudflare Tunnel** — no IP change, no firewall port open, stable `https://` URL. | 💾 **Cloudflare R2 backup** — 10GB ফ্রি, VM erase hole re-pull lagbe na. |
 | 🆓 **HF Spaces fallback** — card na thakle o completely free. | 🧠 **OpenAI-compatible API** — `http://localhost:11434/v1/chat/completions` + OpenCode ready. |
 | 🧪 **Offline AI Studio** — HIDra-30B (uncensored) / LOREA-cyber-coder-30B (ethical) + Qwen2.5-VL + Wan 2.2 + Guaardvark (Mac Studio / NVIDIA). See `offline-ai-studio/README.md`. | |
->>>>>>> origin/main
 
 ---
 

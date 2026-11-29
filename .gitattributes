@@ -1,0 +1,16 @@
+# Force LF for shell scripts (Windows CRLF breaks bash on Linux/VM)
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.ipynb text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+.env.example text eol=lf
+*.conf.example text eol=lf
+
+# PowerShell prefers CRLF
+*.ps1 text eol=crlf
+
+# GitHub Linguist: correct language detection for code search
+*.sh linguist-language=shell
+*.ps1 linguist-language=PowerShell
