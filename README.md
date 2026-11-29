@@ -1,6 +1,9 @@
 <div align="center">
 
-<!-- INLINE SVG BANNER START -->
+<!-- docs/banner.svg rendered as an image; inline version below is the no-file fallback -->
+<img src="./docs/banner.svg" alt="DeepSeek Free — v4.1 Flash &amp; Coder banner" width="100%" />
+
+<!-- INLINE SVG FALLBACK (disabled to avoid duplicate banner; docs/banner.svg is rendered above)
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1200 240" role="img">
   <rect width="1200" height="240" fill="#0b1020"/>
   <text x="600" y="75" text-anchor="middle" dominant-baseline="middle"
@@ -16,9 +19,9 @@
     Zero Investment • Lifetime Use • SSD-Offload for 552B Models
   </text>
 </svg>
-<!-- INLINE SVG BANNER END -->
+INLINE SVG FALLBACK END -->
 
-> 🖼️ Banner source: [`docs/banner.svg`](./docs/banner.svg) — standalone SVG, also used in the inline version above.
+> 🖼️ Banner source: [`docs/banner.svg`](./docs/banner.svg) — rendered above as an image.
 
 # DeepSeek Free — v4.1 Flash & Coder
 
