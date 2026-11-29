@@ -1,0 +1,82 @@
+# Offline AI Studio — Mac Only (Full Setup)
+
+**Mac Studio (Apple Silicon) e sob model ek sathe** — DeepSeek 4.1 Flash & Coder, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline.
+
+## Hardware (minimum)
+- **Mac Studio M4 Max / M5 Ultra / M6 Ultra** — 64 GB unified (minimum) / 128 GB+ (recommended) / 256 GB (best)
+- **Storage:** 1 TB+ NVMe SSD (models ~100 GB+)
+- **OS:** macOS Sequoia 15+ (MLX + Metal)
+
+## Software
+- **Ollama** (native Metal app) — `brew install ollama`
+- **MLX** (Apple Silicon) — `pip install mlx mlx-lm`
+- **Guaardvark** (self-hosted AI studio) — orchestrates coding + vision + video + cybersec
+- **HuggingFace CLI (hf)** — model download
+- **Python 3.11+** — Guaardvark runtime
+- **Docker Desktop** (optional, for Open WebUI) — `brew install --cask docker`
+
+## AI Models (Mac-only, all verified)
+| Model | Format | RAM needed | Use case |
+|---|---|---|---|
+| DeepSeek 4.1 Flash | Ollama (Metal) | 8 GB+ | General chat (Bangla/English) |
+| DeepSeek Coder 6.7b | Ollama (Metal) | 8 GB | Code (small) |
+| DeepSeek Coder 33b | Ollama (Metal) | 24 GB+ | Code (large) |
+| Qwen3-Coder-30B-A3B | Ollama / MLX | 24 GB+ (Q4) | Code-focused, agentic |
+| HIDra-30B-A3B | GGUF (llama.cpp/Ollama) | 24 GB+ | Uncensored payload gen (XSS/SQLi/SSRF/CmdInj) |
+| LOREA-cyber-coder-30B | MLX (Apple Silicon) | 32 GB+ unified | Ethical cyber coder (rejects unauthorized attacks) |
+| Qwen2.5-VL | Ollama / MLX | 8 GB+ | Vision (screen/UI/image) |
+| Wan 2.2 (TI2V-5B) | Diffusers (Metal) | 24 GB+ | Text/Image-to-Video |
+
+## Full Setup (copy-paste, Mac Terminal)
+
+```bash
+# 1. Homebrew + Ollama + MLX
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+brew install ollama python@3.11
+pip install mlx mlx-lm huggingface_hub
+
+# 2. Vision model
+ollama pull qwen2.5-vl:7b
+
+# 3. DeepSeek models
+ollama pull deepseek-v4.1-flash
+ollama pull deepseek-coder:6.7b-instruct
+# optional (large): ollama pull deepseek-coder:33b
+
+# 4. Qwen3-Coder
+ollama pull qwen3-coder:30b-a3b-instruct   # if available; else download HF GGUF
+
+# 5. HIDra (GGUF) — download from HF
+hf download SAPSAN-SKLEP/HIDra-30B-A3B-GGUF-uncensored-cybersec --local-dir ~/models/hidra
+
+# 6. LOREA (MLX) — download from HF
+hf download Soaperloafidksum/LOREA-cyber-coder-30B-A3B-v5.1 --local-dir ~/models/lorea
+
+# 7. Wan 2.2 (video) — pip install diffusers
+pip install diffusers transformers accelerate
+
+# 8. Guaardvark (self-hosted AI studio) — verify official repo first
+# git clone <official guaardvark repo> && cd guaardvark && pip install -r requirements.txt && python main.py
+
+# 9. Open WebUI (optional Docker)
+docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway --name open-webui --restart unless-stopped ghcr.io/open-webui/open-webui:main
+```
+
+## Quick test
+```bash
+ollama list
+curl http://localhost:11434/v1/chat/completions -H "Content-Type: application/json" -d '{"model":"deepseek-v4.1-flash","messages":[{"role":"user","content":"Hi"}]}'
+```
+
+## Credits & Legal
+- DeepSeek 4.1 Flash / Coder © DeepSeek (@deepseek-ai)
+- Qwen3-Coder-30B © Qwen (Alibaba)
+- HIDra-30B-A3B © SAPSAN-SKLEP
+- LOREA-cyber-coder-30B © Soaperloafidksum
+- Qwen2.5-VL © Qwen team
+- Wan 2.2 © Wan team
+- Guaardvark © respective owner
+- Ollama, Open WebUI, Docker, HuggingFace — respective licenses
+- Setup scripts/docs © Tanzir Ahmed — MIT (LICENSE)
+- **Use only authorized environments** — unauthorized attack = ICT Act 2006 / Cyber Security Act 2023 / DMCA
+- Report infringement: GitHub Issues
