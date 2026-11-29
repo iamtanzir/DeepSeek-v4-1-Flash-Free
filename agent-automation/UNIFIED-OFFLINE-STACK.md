@@ -80,6 +80,15 @@ HIDRA_GGUF=... LOREA_MODEL=... \
 | `mac-cluster-3` | 3 Macs | role-based nodes (code / vision+payload / video) |
 | Apple reference | 4× M5 Ultra | one 816B model, 36.73 tok/s |
 
+## Architectural pitfalls (do not skip)
+
+1. Nod requires a **tool-capable model** and **64K context** (`OLLAMA_CONTEXT_LENGTH=65536`); context 4K/8K breaks agent steps.
+2. AgenticSeek in Docker: use `http://host.docker.internal:11434`, not `127.0.0.1`. In `config.ini`, no inline `#` comments.
+3. HIDra/LOREA are outside Ollama: llama.cpp `:8081`, MLX `:8080`, OpenAI-compatible `/v1`.
+4. DeepSeek V4.1 Flash has two memory paths: legacy community IQ1_M ~288 GB resident; newer Unsloth 1017 Engram GGUF keeps n-gram table on SSD → 1-bit ~128–145 GB RAM, 3-bit ~256–290 GB (https://docs.unsloth.ai/models/deepseek-v4.1-flash). 256 GB cannot run the 288 GB legacy build; it can run Engram offload.
+5. Nod is single-owner and scheduled tasks stop when the computer sleeps; use always-on Mac mini/server for 24/7.
+6. Tool calling varies by model; confirm Ollama model details before wiring Nod/AgenticSeek.
+
 ## Honest limits
 
 - First-time model/image downloads need internet; after that local chat/code/workflows are offline.

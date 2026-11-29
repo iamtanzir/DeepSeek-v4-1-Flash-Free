@@ -8,6 +8,8 @@
 - Verified against official AgenticSeek and n8n documentation.
 - Added `start-cyber-models.sh` endpoint starter (HIDra llama.cpp `:8081`, LOREA MLX `:8080`) and endpoint table.
 - Added `agent-automation/UNIFIED-OFFLINE-STACK.md`: Nod (n8n Labs, Apache-2.0) as optional layer, tool-call + 64K context requirement, corrected architecture.
+- Added verified architectural pitfalls: AgenticSeek Docker host networking, HIDra/LOREA separate endpoints, Nod sleep/single-owner limit, tool-call model requirement.
+- Added Unsloth 1017 Engram memory path (128–145 GB RAM + n-gram on SSD) alongside legacy 288 GB full-weight build.
 
 ## [1.1.1] - 2026-11-29
 

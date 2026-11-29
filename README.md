@@ -83,6 +83,8 @@ All models run in parallel, best answer is picked, final feedback goes to the ma
 
 Brain + hands + model server — fully local after first download. AgenticSeek plans/browses/codes, n8n triggers and connects workflows, Ollama serves models. Full corrected guide: [`agent-automation/README.md`](./agent-automation/README.md). Optional Nod (n8n Labs research preview) + full unified architecture: [`UNIFIED-OFFLINE-STACK.md`](./agent-automation/UNIFIED-OFFLINE-STACK.md).
 
+> Verified pitfalls: `OLLAMA_CONTEXT_LENGTH=65536` + tool-call model required for Nod; AgenticSeek-in-Docker needs `host.docker.internal`; HIDra/LOREA use separate endpoints (`:8081`/`:8080`); DeepSeek 1017 Engram GGUF can use 128–145 GB RAM with n-gram on SSD (legacy full-weight build still needs 288 GB).
+
 ---
 
 ## 🧪 Offline AI Studio (Mac Only — recommended)
