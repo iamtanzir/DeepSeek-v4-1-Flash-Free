@@ -18,6 +18,17 @@ memory, at lower speed.
 | DeepSeek V4.1 Flash | 763B | 16 GB | 48 GB | 520 GB |
 | Muse Spark Open | 816B | 24 GB | 48 GB | 520 GB |
 
+### Project models on the same runtime (estimated from Q4 size, not vendor-published)
+
+| Model | Params | Format | Min memory | Recommended | Storage (Q4) | Device fit |
+|---|---|---|---|---|---|---|
+| HIDra-30B (GGUF) | 30B total / 3B active | GGUF | 16 GB | 24–32 GB | ~18 GB | Mac mini M6 32GB, NVIDIA 24GB, Oracle 24GB (tight) |
+| LOREA-cyber-coder-30B | 30B total / 3B active | MLX | 32 GB | 64 GB | ~18 GB | Apple Silicon only (Mac Studio M5 Ultra) |
+| Qwen3-Coder-30B | 30.5B total / 3.3B active | Safetensors / GGUF | 24 GB | 32–64 GB | ~18 GB | Mac mini M6 32GB, NVIDIA 24GB, Mac Studio 256GB |
+
+These three are small enough to run fully resident on the devices listed; SSD
+offload is not required for them. Use the normal Ollama / MLX path from the main guide.
+
 Engine: WiCi Infer, powered by the open-source InferSSD engine. It indexes expert
 weights on SSD, streams cache misses into memory on demand, and schedules CPU/GPU
 work around weight residency. It exposes an OpenAI-compatible API, so compatible

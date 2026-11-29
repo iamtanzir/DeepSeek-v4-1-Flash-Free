@@ -36,6 +36,10 @@ weights, 8B active per token). It is not a 24 GB model.
 
 > 💡 A low-memory SSD-offload runtime can run 763B/816B models with 16–24 GB
 > memory + ~520 GB NVMe, at much lower speed. See [`docs/SSD-OFFLOAD-RUNTIME.md`](./docs/SSD-OFFLOAD-RUNTIME.md). No external product link is stored here.
+>
+> 30B-class project models (HIDra-30B GGUF, LOREA-30B MLX, Qwen3-Coder-30B) need
+> ~18 GB storage and 16–32 GB memory; they run fully resident on Mac 32GB+ or
+> NVIDIA 24GB and do not need SSD offload. Device mapping is in the same doc.
 
 The old version of this repo told people to run `ollama pull deepseek-v4.1-flash`
 on a 24 GB Oracle VM. That never worked: Ollama only publishes `:cloud` tags for
