@@ -126,6 +126,11 @@ python multi-agent/router.py --profile mac-256gb --task vision --image
 | `mac-12gb` | Mac 12GB | DeepSeek Coder 6.7B, Qwen2.5-VL | one model at a time |
 | `mac-32gb` | Mac 32GB | HIDra-30B, Wan 2.2, Qwen2.5-VL, DeepSeek Coder 6.7B | sequential |
 | `mac-256gb` | Mac Studio 256GB | all models | all resident or on-demand |
+
+**Apple hardware verified (25 Aug 2026):**
+- Mac mini M6: 2nm, 12-core CPU, 12-core GPU, Dual 16-core Neural Engine, **up to 32GB unified memory**, 170GB/s bandwidth. Source: https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/
+- Mac Studio M5 Ultra: quad-die, 36-core CPU, 80-core GPU, **up to 512GB unified memory**, 1.2TB/s bandwidth. Same source.
+- Cluster reference: 4x M5 Ultra Mac Studio, 816B model at 36.73 tok/s (Apple ML research, 15 Oct 2026).
 | `nvidia-24gb` | NVIDIA 24GB VRAM | all except LOREA (MLX only) | on-demand |
 | `oracle-24gb` | Oracle 24GB | DeepSeek, Coder, Qwen2.5-VL, HIDra | one model at a time |
 
