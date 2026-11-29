@@ -40,6 +40,7 @@ Zero investment, copy-paste only.**
 | ☁️ **Oracle Always Free** — Ampere ARM 4 OCPU 24GB lifetime ফ্রি, no billing. | 🐳 **Docker-only** — host Ollama conflict nai, port 11434 safe. |
 | 🔒 **Cloudflare Tunnel** — no IP change, no firewall port open, stable `https://` URL. | 💾 **Cloudflare R2 backup** — 10GB ফ্রি, VM erase hole re-pull lagbe na. |
 | 🆓 **HF Spaces fallback** — card na thakle o completely free. | 🧠 **OpenAI-compatible API** — `http://localhost:11434/v1/chat/completions` + OpenCode ready. |
+| 🧪 **Offline AI Studio** — HIDra-30B (uncensored) / LOREA-cyber-coder-30B (ethical) + Qwen2.5-VL + Wan 2.2 + Guaardvark (Mac Studio / NVIDIA). See `offline-ai-studio/README.md`. | |
 
 ---
 
