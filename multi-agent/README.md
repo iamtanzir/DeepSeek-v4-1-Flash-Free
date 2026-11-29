@@ -1,0 +1,106 @@
+# Multi-Agent Setup — Sub-Agent Council (Guaardvark + MCP)
+
+**Sob model ek sathe parallel run, best answer pick, main chat box e final feedback** — self-hosted AI studio.
+
+## Architecture
+
+```
+                         ┌─────────────────────────────┐
+                         │   User (Main Chat Box)      │
+                         └─────────────┬───────────────┘
+                                       │ prompt
+                                       ▼
+                         ┌─────────────────────────────┐
+                         │   Aggregator (Guaardvark)   │
+                         │   - spawn sub-agents        │
+                         │   - collect results         │
+                         │   - pick best / merge       │
+                         │   - final feedback          │
+                         └──┬──┬──┬──┬──┬─────────────┘
+                            │  │  │  │  │
+        ┌───────────────────┘  │  │  │  └────────────────────┐
+        │                      │  │  │                       │
+        ▼                      ▼  ▼  ▼                       ▼
+   ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────────┐
+   │ HIDra   │ │ LOREA   │ │ Qwen3   │ │ DeepSeek│ │ Qwen2.5-VL  │
+   │ 30B     │ │ 30B     │ │ Coder   │ │ 4.1     │ │ (vision)    │
+   │ payload │ │ ethical │ │ code    │ │ reason  │ │ screen/UI   │
+   └────┬────┘ └────┬────┘ └────┬────┘ └────┬────┘ └──────┬──────┘
+        │            │            │            │              │
+        └────────────┴────────────┴────────────┴──────────────┘
+                               │
+                               ▼
+                   ┌─────────────────────┐
+                   │  Wan 2.2 (video)    │  (optional, on-demand)
+                   └─────────────────────┘
+```
+
+## Sub-agents (role)
+
+| Sub-agent | Model | Role |
+|---|---|---|
+| `cyber-payload` | HIDra-30B (GGUF) | XSS/SQLi/SSRF/CmdInj payload, red-team |
+| `cyber-ethical` | LOREA-30B (MLX) | code review, ethical boundary, reject unauthorized |
+| `code-gen` | Qwen3-Coder-30B | code gen, debug, refactor |
+| `reasoning` | DeepSeek 4.1 Flash | general reasoning, Bangla/English |
+| `vision` | Qwen2.5-VL | screen/UI/image analysis |
+| `video` | Wan 2.2 (on-demand) | text/image-to-video |
+
+## Aggregator logic (best answer pick)
+
+```
+You are the aggregator. You received answers from N sub-agents.
+Task: Pick the BEST answer. If conflict, explain why. Respect LOREA ethical rejection.
+Final feedback in user's language (Bangla/English). Include: chosen answer + reason + rejected alternatives.
+```
+
+## Setup (Mac Studio 128GB+)
+
+```bash
+# 1. All models (Ollama + MLX + GGUF)
+ollama pull deepseek-v4.1-flash
+ollama pull deepseek-coder:6.7b-instruct
+ollama pull qwen3-coder:30b-a3b-instruct
+ollama pull qwen2.5-vl:7b
+hf download SAPSAN-SKLEP/HIDra-30B-A3B-GGUF-uncensored-cybersec --local-dir ~/models/hidra
+hf download Soaperloafidksum/LOREA-cyber-coder-30B-A3B-v5.1 --local-dir ~/models/lorea
+pip install diffusers  # Wan 2.2
+
+# 2. Guaardvark (self-hosted AI studio) — verify official repo
+# git clone <official guaardvark> && cd guaardvark && pip install -r requirements.txt
+
+# 3. MCP config (guaardvark/mcp_config.json)
+```
+
+```json
+{
+  "mcpServers": {
+    "guaardvark": {
+      "command": "python",
+      "args": ["guaardvark/mcp_server.py"],
+      "env": { "MODELS": "deepseek-v4.1-flash,deepseek-coder:6.7b,qwen3-coder:30b,hidra-30b,lorea-30b,qwen2.5-vl:7b" }
+    }
+  },
+  "agents": {
+    "main": { "model": "deepseek-v4.1-flash", "role": "aggregator" },
+    "code": { "model": "qwen3-coder:30b", "role": "code-gen" },
+    "cyber": { "model": "hidra-30b", "role": "payload" },
+    "ethical": { "model": "lorea-30b", "role": "review" },
+    "vision": { "model": "qwen2.5-vl:7b", "role": "screen" }
+  }
+}
+```
+
+## Hardware
+- **Mac Studio 128GB+** — all models load (DeepSeek + Qwen3-Coder + HIDra + LOREA + Qwen2.5-VL) ≈ 80-100 GB
+- **NVIDIA 48GB+ VRAM** — same (LOREA na, MLX na)
+- **Oracle 24GB** — ek sathe cholbe na (sequential load / swap)
+
+## Credits & Legal
+- Models © DeepSeek, Qwen, SAPSAN-SKLEP, Soaperloafidksum, Wan, LTX
+- Guaardvark © respective owner (verify official repo)
+- MCP © Anthropic
+- Ollama, Open WebUI, Docker, HuggingFace — respective licenses
+- Setup scripts/docs © Tanzir Ahmed — MIT (LICENSE)
+- **Use only authorized environments** — ICT Act 2006 / Cyber Security Act 2023 / DMCA
+- Report infringement: GitHub Issues

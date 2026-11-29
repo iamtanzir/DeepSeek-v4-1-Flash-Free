@@ -56,6 +56,12 @@ Bangla/English, and code. If you want the exact V4.1-Flash model, use the
 
 ---
 
+## 🤖 Multi-Agent Council (Sub-Agent + Aggregator)
+
+Sob model ek sathe parallel run, best answer pick, main chat box e final feedback — self-hosted AI studio. Architecture + MCP config + setup: [`multi-agent/README.md`](./multi-agent/README.md)
+
+---
+
 ## 🧪 Offline AI Studio (Mac Only — recommended)
 
 Mac Studio (Apple Silicon) e sob model ek sathe: **DeepSeek 4.1 Flash & Coder**, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline. Oracle/NVIDIA bad, sudhu Mac.
