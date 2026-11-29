@@ -34,7 +34,7 @@
 | **Qwen2.5-VL** | Ollama / MLX | ~5 GB | 8 GB | Mac / NVIDIA / Oracle 24 GB | Vision (screen/UI/image) |
 | **Wan 2.2 (TI2V-5B)** | Diffusers (Metal/CUDA) | ~10 GB | 24 GB+ VRAM | NVIDIA RTX 4090/5090 / Mac (limited) | Text/Image-to-Video |
 
-## 4. Single-device scenarios (all models on one device)
+## 4. Single-device scenarios (device size)
 
 ### A) Mac Studio 128 GB+ (recommended — all models resident)
 - ✅ DeepSeek 4.1 Flash + Coder 6.7b/33b
@@ -70,7 +70,7 @@
 - ❌ Wan 2.2 (requires GPU)
 
 ## 5. Best device for tomar project (all models)
-- **Mac Studio M5 Ultra 128 GB+** — all models on one device, MLX + Metal, $0 cloud, fully offline
+- **Mac Studio M5 Ultra 128 GB+** — 30B-class models on one device, MLX + Metal, $0 cloud, fully offline; flagship needs 512 GB+ or cluster/SSD
 - **Alternative:** Mac Studio M5 Ultra (LOREA MLX + Wan Metal) or a role-based cluster: Mac for LOREA + NVIDIA PC for Wan CUDA (Apple Silicon has no eGPU support)
 
 ## 6. Credits & Legal
