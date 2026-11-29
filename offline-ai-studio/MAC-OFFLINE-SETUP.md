@@ -2,6 +2,12 @@
 
 **Mac Studio (Apple Silicon) runs all models on one device** — DeepSeek 4.1 Flash & Coder, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline.
 
+## Verified hardware (Apple, 25 Aug 2026)
+- **Mac mini M6** — 12-core CPU, 12-core GPU, Dual 16-core Neural Engine, up to 32GB unified, 170GB/s → profile `mac-32gb`
+- **Mac Studio M5 Ultra** — quad-die, 36-core CPU, 80-core GPU, up to 512GB unified, 1.2TB/s → profile `mac-256gb`
+- Source: https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/
+- Cluster: 4x M5 Ultra, 816B model at 36.73 tok/s (Apple ML Research, 15 Oct 2026)
+
 ## Hardware (minimum)
 - **Mac Studio M4 Max / M5 Ultra / M6 Ultra** — 64 GB unified (minimum) / 128 GB+ (recommended) / 256 GB (best)
 - **Storage:** 1 TB+ NVMe SSD (models ~100 GB+)

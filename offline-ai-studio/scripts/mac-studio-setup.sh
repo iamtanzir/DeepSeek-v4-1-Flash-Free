@@ -7,6 +7,14 @@ set -euo pipefail
 
 echo "=== Offline AI Studio — Mac Studio Setup ==="
 
+# 0. Verify hardware (Apple Silicon + unified memory)
+if [ "$(uname -s)" != "Darwin" ]; then echo "ERROR: this script is for macOS only"; exit 1; fi
+CHIP=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo "Apple Silicon")
+RAM_GB=$(( $(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))
+echo "Chip: $CHIP | Unified memory: ${RAM_GB}GB"
+if [ "$RAM_GB" -lt 32 ]; then echo "WARN: 30B models require 32GB+; use mac-12gb profile (DeepSeek Coder 6.7B only)"; fi
+if [ "$RAM_GB" -ge 256 ]; then echo "Profile: mac-256gb (Mac Studio M5 Ultra class) - all models available"; elif [ "$RAM_GB" -ge 32 ]; then echo "Profile: mac-32gb (Mac mini M6 class) - sequential load"; else echo "Profile: mac-12gb - code model only"; fi
+
 # 1. Homebrew + Ollama + MLX
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 brew install ollama
