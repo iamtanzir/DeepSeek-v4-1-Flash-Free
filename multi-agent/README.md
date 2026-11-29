@@ -99,6 +99,36 @@ pip install diffusers  # Wan 2.2
 }
 ```
 
+## Device Profiles — capability-based routing
+
+Use `router.py` to select the right model from the task and the device memory.
+The router picks the first available model, falls back automatically, and keeps
+work going even when one model is absent.
+
+```bash
+# Mac 12GB: code only
+python multi-agent/router.py --profile mac-12gb --task code
+
+# Mac 32GB: offensive model + video model (sequential load)
+python multi-agent/router.py --profile mac-32gb --task payload
+python multi-agent/router.py --profile mac-32gb --task video
+
+# Mac Studio 256GB: all models, image input routed to vision model
+python multi-agent/router.py --profile mac-256gb --task vision --image
+```
+
+| Profile | Device | Models available | Loading |
+|---|---|---|---|
+| `mac-12gb` | Mac 12GB | DeepSeek Coder 6.7B, Qwen2.5-VL | one model at a time |
+| `mac-32gb` | Mac 32GB | HIDra-30B, Wan 2.2, Qwen2.5-VL, DeepSeek Coder 6.7B | sequential |
+| `mac-256gb` | Mac Studio 256GB | all models | all resident or on-demand |
+| `nvidia-24gb` | NVIDIA 24GB VRAM | all except LOREA (MLX only) | on-demand |
+| `oracle-24gb` | Oracle 24GB | DeepSeek, Coder, Qwen2.5-VL, HIDra | one model at a time |
+
+Task routes: `vision` (image input), `code`, `payload`, `ethical_review`, `video`, `general`.
+An image always routes to `qwen2.5-vl:7b` first. Model names are defined in
+`router-config.json` and can be edited without changing code.
+
 ## Hardware
 - **Mac Studio 128GB+** — all models load (DeepSeek + Qwen3-Coder + HIDra + LOREA + Qwen2.5-VL) ≈ 80-100 GB
 - **NVIDIA 48GB+ VRAM** — same setup (LOREA requires MLX and is not supported)

@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "task_routes": {
+    "vision": ["qwen2.5-vl:7b", "deepseek-v4.1-flash"],
+    "code": ["qwen3-coder:30b-a3b-instruct", "deepseek-coder:6.7b-instruct", "deepseek-coder:33b"],
+    "payload": ["hidra-30b-a3b", "qwen3-coder:30b-a3b-instruct"],
+    "ethical_review": ["lorea-30b-a3b", "deepseek-v4.1-flash"],
+    "video": ["wan2.2-ti2v-5b"],
+    "general": ["deepseek-v4.1-flash", "deepseek-coder:6.7b-instruct"]
+  },
+  "profiles": {
+    "mac-12gb": {
+      "ram_gb": 12,
+      "device": "Mac 12GB",
+      "models": ["deepseek-coder:6.7b-instruct", "qwen2.5-vl:7b"],
+      "loading": "one model at a time",
+      "video": false,
+      "offensive_30b": false
+    },
+    "mac-32gb": {
+      "ram_gb": 32,
+      "device": "Mac 32GB",
+      "models": ["hidra-30b-a3b", "wan2.2-ti2v-5b", "qwen2.5-vl:7b", "deepseek-coder:6.7b-instruct"],
+      "loading": "sequential (HIDra then Wan 2.2)",
+      "video": true,
+      "offensive_30b": true
+    },
+    "mac-256gb": {
+      "ram_gb": 256,
+      "device": "Mac Studio 256GB",
+      "models": ["deepseek-v4.1-flash", "deepseek-coder:6.7b-instruct", "deepseek-coder:33b", "qwen3-coder:30b-a3b-instruct", "hidra-30b-a3b", "lorea-30b-a3b", "qwen2.5-vl:7b", "wan2.2-ti2v-5b"],
+      "loading": "all models resident or on-demand",
+      "video": true,
+      "offensive_30b": true
+    },
+    "nvidia-24gb": {
+      "ram_gb": 64,
+      "vram_gb": 24,
+      "device": "NVIDIA 24GB VRAM PC",
+      "models": ["deepseek-v4.1-flash", "deepseek-coder:6.7b-instruct", "qwen3-coder:30b-a3b-instruct", "hidra-30b-a3b", "qwen2.5-vl:7b", "wan2.2-ti2v-5b"],
+      "loading": "on-demand",
+      "video": true,
+      "offensive_30b": true
+    },
+    "oracle-24gb": {
+      "ram_gb": 24,
+      "device": "Oracle Always Free 24GB",
+      "models": ["deepseek-v4.1-flash", "deepseek-coder:6.7b-instruct", "qwen2.5-vl:7b", "hidra-30b-a3b"],
+      "loading": "one model at a time",
+      "video": false,
+      "offensive_30b": true
+    }
+  }
+}

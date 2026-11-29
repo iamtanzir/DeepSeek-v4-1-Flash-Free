@@ -62,6 +62,13 @@ pip install diffusers transformers accelerate
 docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway --name open-webui --restart unless-stopped ghcr.io/open-webui/open-webui:main
 ```
 
+## Capability Router (Auto Model Selection)
+
+Use the router to pick the right model for the task and device memory:
+`python multi-agent/router.py --profile mac-12gb --task code`
+Profiles: `mac-12gb`, `mac-32gb`, `mac-256gb`, `nvidia-24gb`, `oracle-24gb`.
+See [`multi-agent/README.md`](../multi-agent/README.md) for the full capability table.
+
 ## Quick test
 ```bash
 ollama list
