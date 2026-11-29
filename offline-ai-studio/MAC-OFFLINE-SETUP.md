@@ -1,6 +1,6 @@
 # Offline AI Studio — Mac Only (Full Setup)
 
-**Mac Studio (Apple Silicon) runs the 30B-class models on one device** — DeepSeek 4.1 Flash & Coder (lite), Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline. Flagship DeepSeek 4.1 Flash (552B) and Muse Spark (816B) need 512 GB+ or a cluster/SSD path.
+**Mac Studio (Apple Silicon) runs the 30B-class models on one device** — DeepSeek-R1 8B, DeepSeek-Coder 6.7B (lite), Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL 7B, Wan 2.2 — $0 cloud, fully offline. Flagship DeepSeek 4.1 Flash (552B) and Muse Spark (816B) need 512 GB+ or a cluster/SSD path.
 
 ## Verified hardware (Apple, 25 Aug 2026)
 - **Mac mini M6** — 12-core CPU, 12-core GPU, Dual 16-core Neural Engine, up to 32GB unified, 170GB/s → profile `mac-32gb`
