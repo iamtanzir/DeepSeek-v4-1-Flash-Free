@@ -21,8 +21,6 @@
 </svg>
 INLINE SVG FALLBACK END -->
 
-> 🖼️ Banner source: [`docs/banner.svg`](./docs/banner.svg) — rendered above as an image.
-
 # DeepSeek Free — v4.1 Flash & Coder
 
 **A free, lifetime, self-hosted AI stack: Ollama + Open WebUI + Cloudflare Tunnel + R2 backup.
@@ -79,18 +77,6 @@ that model, and no free VM can hold the weights. This version fixes that.
 open reasoning model, ~5.2 GB, 8 GB RAM). It is excellent for chat, reasoning,
 Bangla/English, and code. If you want the exact V4.1-Flash model, use the
 **flagship local** mode on a workstation or the **API** mode on any device.
-
----
-
-## 🖼️ Preview
-
-<table>
-  <tr>
-    <td align="center" width="34%"><img src="./docs/screenshot-chat.png" alt="Chat — Open WebUI" width="100%" /><br/><sub><b>Chat</b> — Open WebUI streaming replies</sub></td>
-    <td align="center" width="34%"><img src="./docs/screenshot-docker.png" alt="Docker — Ollama + Open WebUI" width="100%" /><br/><sub><b>Docker</b> — Ollama :11434 + WebUI :3000</sub></td>
-    <td align="center" width="34%"><img src="./docs/screenshot-tunnel.png" alt="Cloudflare Tunnel" width="100%" /><br/><sub><b>Tunnel</b> — stable public URL, no open ports</sub></td>
-  </tr>
-</table>
 
 ---
 
