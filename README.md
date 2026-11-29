@@ -45,6 +45,9 @@ weights, 8B active per token). It is not a 24 GB model.
 > indexes expert weights on SSD, streams cache misses into memory on demand, and
 > schedules CPU/GPU work around weight residency. Vendor-published decode speedups
 > reach 17.8× vs llama.cpp on DGX Spark; not independently benchmarked here.
+>
+> **Run it here:** `./scripts/infer-ssd-setup.sh deepseek serve` →
+> `http://127.0.0.1:8080/v1` (OpenAI-compatible, no auth). Full guide in the doc above.
 
 The old version of this repo told people to run `ollama pull deepseek-v4.1-flash`
 on a 24 GB Oracle VM. That never worked: Ollama only publishes `:cloud` tags for

@@ -46,6 +46,39 @@ clients (including this repo's router and Open WebUI) can point at it directly.
 These are vendor-published results, not independent tests here. Treat them as
 indicative only.
 
+## Run the SSD inference engine on this machine
+
+Official source: https://github.com/wici-ai/inferssd (Apache-2.0).
+GitHub source above is the only external link kept here; no product-site URL is stored.
+
+```bash
+# macOS / Linux - DeepSeek 763B (Q8_0) from SSD
+chmod +x scripts/infer-ssd-setup.sh
+./scripts/infer-ssd-setup.sh deepseek serve
+
+# terminal chat instead of web UI
+./scripts/infer-ssd-setup.sh deepseek cli
+
+# smaller model if SSD space is low
+./scripts/infer-ssd-setup.sh qwen35 serve
+```
+
+Windows PowerShell:
+```powershell
+.\scripts\infer-ssd-setup.ps1 -Model deepseek -Action serve
+```
+
+- Web UI: `http://127.0.0.1:8080`
+- OpenAI-compatible API: `http://127.0.0.1:8080/v1` — no authentication, keep on loopback
+- Models cache: `~/.local/share/inferssd/models` (`%LOCALAPPDATA%\inferssd\models` on Windows); override with `--model-dir`
+- Installer uses no sudo; first `-hf` run downloads the model and benchmarks the machine
+
+Router profile after install:
+```bash
+python multi-agent/router.py --profile infer-ssd --task general
+```
+prints endpoint `http://127.0.0.1:8080/v1`.
+
 ## How this fits the project
 
 - Use `ollama`/`llama.cpp` for the normal lite stack (8B / 6.7B models).

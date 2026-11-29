@@ -63,6 +63,27 @@
         "lorea-30b-a3b": "video-node"
       }
     },
+    "infer-ssd": {
+      "mode": "ssd-offload",
+      "device": "16GB+ memory + 520GB NVMe (Mac / NVIDIA / CPU)",
+      "models": ["deepseek-v4.1-flash:763b", "muse-spark-open:816b", "qwen3.6:35b"],
+      "task_overrides": {
+        "general": ["deepseek-v4.1-flash:763b"],
+        "code": ["deepseek-v4.1-flash:763b"],
+        "payload": ["deepseek-v4.1-flash:763b"]
+      },
+      "loading": "MoE experts streamed from SSD, OpenAI-compatible API",
+      "video": false,
+      "offensive_30b": true,
+      "nodes": {
+        "infer-ssd-local": {"endpoint": "http://127.0.0.1:8080/v1", "models": ["deepseek-v4.1-flash:763b", "muse-spark-open:816b", "qwen3.6:35b"]}
+      },
+      "model_node": {
+        "deepseek-v4.1-flash:763b": "infer-ssd-local",
+        "muse-spark-open:816b": "infer-ssd-local",
+        "qwen3.6:35b": "infer-ssd-local"
+      }
+    },
     "nvidia-24gb": {
       "ram_gb": 64,
       "vram_gb": 24,
