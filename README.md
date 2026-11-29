@@ -79,6 +79,12 @@ All models run in parallel, best answer is picked, final feedback goes to the ma
 
 ---
 
+## 🤖 AgenticSeek + n8n + Ollama (Offline Automation)
+
+Brain + hands + model server — fully local after first download. AgenticSeek plans/browses/codes, n8n triggers and connects workflows, Ollama serves models. Full corrected guide: [`agent-automation/README.md`](./agent-automation/README.md).
+
+---
+
 ## 🧪 Offline AI Studio (Mac Only — recommended)
 
 A **Mac Studio with 512 GB or more** runs all listed models on one device:
@@ -413,6 +419,10 @@ DeepSeek-v4-1-Flash-Free/
 │  ├─ HARDWARE-SOFTWARE.md
 │  ├─ SSD-OFFLOAD-RUNTIME.md
 │  └─ CLUSTER-GUIDE.md (in multi-agent/)
+├─ agent-automation/            # AgenticSeek + n8n + Ollama offline automation
+│  ├─ README.md
+│  ├─ config.ini.example
+│  └─ scripts/agenticseek-setup.sh + n8n-setup.sh
 ├─ multi-agent/                  # council architecture + router + MCP config
 │  ├─ README.md
 │  ├─ CLUSTER-GUIDE.md

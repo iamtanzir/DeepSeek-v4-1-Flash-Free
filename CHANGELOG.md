@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2] - 2026-11-29
+
+### Added
+- `agent-automation/`: AgenticSeek + n8n + Ollama offline automation guide, config template, setup scripts.
+- Corrected model tags, hardware tiers, n8n Ollama credential URL, and AgenticSeek `.env` setup.
+- Verified against official AgenticSeek and n8n documentation.
+
 ## [1.1.1] - 2026-11-29
 
 ### Fixed

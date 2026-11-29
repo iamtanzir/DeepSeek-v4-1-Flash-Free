@@ -40,6 +40,8 @@ for f in \
   multi-agent/CLUSTER-GUIDE.md \
   offline-ai-studio/README.md \
   offline-ai-studio/MAC-OFFLINE-SETUP.md \
+  agent-automation/README.md \
+  agent-automation/config.ini.example \
   scripts/backup-r2.sh \
   scripts/restore-r2.sh \
   scripts/infer-ssd-setup.sh \
