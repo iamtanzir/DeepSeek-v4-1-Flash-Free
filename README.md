@@ -31,7 +31,7 @@ weights, 8B active per token). It is not a 24 GB model.
 |---|---|---|---|
 | DeepSeek-V4.1-Flash `UD-IQ1_M` | ~259 GB | 288 GB | community 552B build |
 | DeepSeek-V4.1-Flash `UD-Q4_K_XL` | ~414 GB | 448 GB | Unsloth GGUF |
-| **Muse Spark Open 816B · UD-Q4_K_XL** | **~493 GB** | **512 GB+ single, or 2× M5 Ultra (512 GB each)** | Apple reference model (816B total / 42B active); Apple's speed benchmark used 4× M5 Ultra → 36.73 tok/s |
+| **Muse Spark Open 816B · UD-Q4_K_XL** | **~493 GB** | **512 GB+ single, or 2× M5 Ultra (512 GB each)** | Apple reference model (816B total / 42B active); Apple's speed benchmark used 4× M5 Ultra → 36.73 tok/s. Source: https://machinelearning.apple.com/research/mlx-distributed-inference |
 | `MXFP4` | ~708 GB | 768 GB | highest precision |
 
 > 💡 A low-memory SSD-offload runtime can run 763B/816B models with 16–24 GB
@@ -411,7 +411,8 @@ DeepSeek-v4-1-Flash-Free/
 │  ├─ SETUP-BANGLA.md
 │  ├─ FINAL-HARDWARE-MODEL-LIST.md
 │  ├─ HARDWARE-SOFTWARE.md
-│  └─ SSD-OFFLOAD-RUNTIME.md
+│  ├─ SSD-OFFLOAD-RUNTIME.md
+│  └─ CLUSTER-GUIDE.md (in multi-agent/)
 ├─ multi-agent/                  # council architecture + router + MCP config
 │  ├─ README.md
 │  ├─ CLUSTER-GUIDE.md
@@ -421,19 +422,24 @@ DeepSeek-v4-1-Flash-Free/
 │  ├─ README.md
 │  ├─ MAC-OFFLINE-SETUP.md
 │  └─ scripts/mac-studio-setup.sh
-└─ scripts/
-   ├─ common.sh                  # shared helpers
-   ├─ setup.sh / setup.ps1       # universal installer
-   ├─ local-setup.sh / .ps1      # local high-end PC
-   ├─ vps-setup.sh               # firewall + installer
-   ├─ coder-setup.sh
-   ├─ qwen3-coder-setup.sh
-   ├─ infer-ssd-setup.sh / .ps1  # SSD-offload runtime
-   ├─ doctor.sh / doctor.ps1     # read-only diagnostics
-   ├─ quick-test.sh              # end-to-end smoke test
-   ├─ backup-r2.sh / restore-r2.sh
-   ├─ offline-download.sh
-   └─ push.sh                    # helper: pushes this repo to GitHub origin
+├─ scripts/
+│  ├─ common.sh                  # shared helpers
+│  ├─ setup.sh / setup.ps1       # universal installer
+│  ├─ local-setup.sh / .ps1      # local high-end PC
+│  ├─ vps-setup.sh               # firewall + installer
+│  ├─ coder-setup.sh
+│  ├─ qwen3-coder-setup.sh
+│  ├─ infer-ssd-setup.sh / .ps1  # SSD-offload runtime
+│  ├─ doctor.sh / doctor.ps1     # read-only diagnostics
+│  ├─ quick-test.sh              # end-to-end smoke test
+│  ├─ backup-r2.sh / restore-r2.sh
+│  ├─ offline-download.sh
+│  ├─ verify-docs.sh             # documentation checks
+│  └─ push.sh                    # helper: pushes this repo to GitHub origin
+├─ .github/workflows/
+│  └─ verify-docs.yml            # CI: runs scripts/verify-docs.sh
+├─ CHANGELOG.md
+└─ README.md
 ```
 
 ---

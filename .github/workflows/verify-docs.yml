@@ -1,0 +1,14 @@
+name: Verify docs
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  verify-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run documentation checks
+        run: bash scripts/verify-docs.sh

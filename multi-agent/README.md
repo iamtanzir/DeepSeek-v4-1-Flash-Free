@@ -140,7 +140,7 @@ python multi-agent/router.py --profile mac-256gb --task vision --image
 **Apple hardware verified (25 Aug 2026):**
 - Mac mini M6: 2nm, 12-core CPU, 12-core GPU, Dual 16-core Neural Engine, **up to 32GB unified memory**, 170GB/s bandwidth → `mac-32gb` profile (30B-class only; **not** the 552B flagship). Source: https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/
 - Mac Studio M5 Ultra: quad-die, 36-core CPU, 80-core GPU, **up to 512GB unified memory**, 1.2TB/s bandwidth. Same source.
-- Cluster reference: 4x M5 Ultra Mac Studio, 816B model at 36.73 tok/s (Apple ML research, 15 Oct 2026).
+- Cluster reference: 4x M5 Ultra Mac Studio, 816B model at 36.73 tok/s (Apple ML research, 15 Oct 2026). Source: https://machinelearning.apple.com/research/mlx-distributed-inference
 | `nvidia-24gb` | NVIDIA 24GB VRAM | all profile models except LOREA (MLX only) and flagship V4.1-Flash (288 GB+) | on-demand |
 | `oracle-24gb` | Oracle 24GB | DeepSeek lite, Coder 6.7B, Qwen2.5-VL, HIDra (tight) | one model at a time |
 
