@@ -12,6 +12,9 @@ Works on an 8 GB laptop or the Oracle Always Free VM. Optional high-end local mo
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](./LICENSE)
 [![Setup](https://img.shields.io/badge/setup-one--command-f472b6?style=for-the-badge)](#-quick-start)
 [![Cost](https://img.shields.io/badge/cost-$0_lifetime-0ea5e9?style=for-the-badge)](#-cost--limits)
+[![Free](https://img.shields.io/badge/Free-No_subscription_·_No_login_required-FFDD00?style=for-the-badge&labelColor=111827)](#-free--no-subscription)
+
+**Free · No subscription · No login required** — for the lite stack (Ollama + Open WebUI + Oracle Always Free). Flagship local needs hardware only.
 
 [**📘 বাংলা গাইড**](./docs/SETUP-BANGLA.md) · [**📄 Word**](./DeepSeek-V4.1-Flash_Free_Lifetime_Setup_Bangla_Guide.docx) · [**🐞 Report a bug**](https://github.com/iamtanzir/DeepSeek-v4-1-Flash-Free/issues) · [**💖 Support**](https://www.supportkori.com/tanzirahmed)
 
@@ -24,11 +27,12 @@ Works on an 8 GB laptop or the Oracle Always Free VM. Optional high-end local mo
 DeepSeek-V4.1-Flash is a **552B-parameter Mixture-of-Experts model** (763B total
 weights, 8B active per token). It is not a 24 GB model.
 
-| Build | Download size | Minimum unified RAM/VRAM |
-|---|---|---|
-| `UD-IQ1_M` | **~259 GB** | **288 GB** |
-| `Q4_K_M` | **~414 GB** | 448 GB |
-| `MXFP4` | **~708 GB** | 768 GB |
+| Model | Download | Min RAM/VRAM | Notes |
+|---|---|---|---|
+| DeepSeek-V4.1-Flash `UD-IQ1_M` | ~259 GB | 288 GB | community 552B build |
+| DeepSeek-V4.1-Flash `UD-Q4_K_XL` | ~414 GB | 448 GB | Unsloth GGUF |
+| **Muse Spark Open 816B · UD-Q4_K_XL** | **~493 GB** | **512 GB+ or 4× Mac Studio** | Apple reference model (816B total / 42B active), 36.73 tok/s on 4× M5 Ultra; distinct from DeepSeek |
+| `MXFP4` | ~708 GB | 768 GB | highest precision |
 
 The old version of this repo told people to run `ollama pull deepseek-v4.1-flash`
 on a 24 GB Oracle VM. That never worked: Ollama only publishes `:cloud` tags for
@@ -191,6 +195,10 @@ OpenRouter, LiteLLM, vLLM. This is the only way to use the 552B model without
 Change ports in `.env` (`WEBUI_PORT`, `OLLAMA_PORT`). Keep `OLLAMA_BIND=127.0.0.1`.
 
 ---
+
+## 🆓 Free · No subscription · No login required
+
+The lite stack needs no account, no subscription, and no login. Optional cloud pieces (Oracle, Cloudflare, HuggingFace) are also free at entry level. The flagship local model needs hardware only — no subscription.
 
 ## 🆓 Cost & limits
 
