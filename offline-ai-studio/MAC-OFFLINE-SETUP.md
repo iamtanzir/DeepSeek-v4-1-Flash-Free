@@ -1,6 +1,6 @@
 # Offline AI Studio — Mac Only (Full Setup)
 
-**Mac Studio (Apple Silicon) e sob model ek sathe** — DeepSeek 4.1 Flash & Coder, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline.
+**Mac Studio (Apple Silicon) runs all models on one device** — DeepSeek 4.1 Flash & Coder, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline.
 
 ## Hardware (minimum)
 - **Mac Studio M4 Max / M5 Ultra / M6 Ultra** — 64 GB unified (minimum) / 128 GB+ (recommended) / 256 GB (best)

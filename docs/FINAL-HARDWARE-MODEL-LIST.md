@@ -34,7 +34,7 @@
 | **Qwen2.5-VL** | Ollama / MLX | ~5 GB | 8 GB | Mac / NVIDIA / Oracle 24 GB | Vision (screen/UI/image) |
 | **Wan 2.2 (TI2V-5B)** | Diffusers (Metal/CUDA) | ~10 GB | 24 GB+ VRAM | NVIDIA RTX 4090/5090 / Mac (limited) | Text/Image-to-Video |
 
-## 4. Single-device scenarios (sob model ek sathe)
+## 4. Single-device scenarios (all models on one device)
 
 ### A) Mac Studio 64 GB+ (recommended — all models)
 - ✅ DeepSeek 4.1 Flash + Coder 6.7b/33b
@@ -59,18 +59,18 @@
 - ✅ HIDra-30B (GGUF)
 - ✅ Qwen2.5-VL
 - ✅ Wan 2.2 (CUDA)
-- ❌ LOREA-30B (MLX na)
+- ❌ LOREA-30B (requires MLX)
 
 ### D) Oracle Free 24 GB (budget VPS)
 - ✅ DeepSeek 4.1 Flash + Coder 6.7b
 - ✅ Qwen2.5-VL
 - ✅ HIDra-30B (Q4)
 - ⚠️ Qwen3-Coder-30B (tight)
-- ❌ LOREA-30B (MLX na)
-- ❌ Wan 2.2 (GPU nai)
+- ❌ LOREA-30B (requires MLX)
+- ❌ Wan 2.2 (requires GPU)
 
 ## 5. Best device for tomar project (all models)
-- **Mac Studio M5/M6 Ultra 128 GB+** — sob model ek sathe, MLX + Metal, $0 cloud, fully offline
+- **Mac Studio M5/M6 Ultra 128 GB+** — all models on one device, MLX + Metal, $0 cloud, fully offline
 - **Alternative:** Mac Studio 64 GB + NVIDIA RTX 4090 eGPU (LOREA MLX + Wan CUDA)
 
 ## 6. Credits & Legal

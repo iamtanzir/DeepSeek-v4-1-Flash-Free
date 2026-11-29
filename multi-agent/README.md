@@ -1,6 +1,6 @@
 # Multi-Agent Setup — Sub-Agent Council (Guaardvark + MCP)
 
-**Sob model ek sathe parallel run, best answer pick, main chat box e final feedback** — self-hosted AI studio.
+**All models run in parallel, best answer is picked, final feedback goes to the main chat box** — self-hosted AI studio.
 
 ## ⚠️ Important — Fully Offline + Offensive Capable
 
@@ -101,8 +101,8 @@ pip install diffusers  # Wan 2.2
 
 ## Hardware
 - **Mac Studio 128GB+** — all models load (DeepSeek + Qwen3-Coder + HIDra + LOREA + Qwen2.5-VL) ≈ 80-100 GB
-- **NVIDIA 48GB+ VRAM** — same (LOREA na, MLX na)
-- **Oracle 24GB** — ek sathe cholbe na (sequential load / swap)
+- **NVIDIA 48GB+ VRAM** — same setup (LOREA requires MLX and is not supported)
+- **Oracle 24GB** — cannot run all models at the same time (sequential load / swap)
 
 ## Credits & Legal
 - Models © DeepSeek, Qwen, SAPSAN-SKLEP, Soaperloafidksum, Wan, LTX

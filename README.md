@@ -55,13 +55,13 @@ Bangla/English, and code. If you want the exact V4.1-Flash model, use the
 
 ## 🤖 Multi-Agent Council (Sub-Agent + Aggregator)
 
-Sob model ek sathe parallel run, best answer pick, main chat box e final feedback — self-hosted AI studio. Architecture + MCP config + setup: [`multi-agent/README.md`](./multi-agent/README.md)
+All models run in parallel, best answer is picked, final feedback goes to the main chat box — self-hosted AI studio. Architecture + MCP config + setup: [`multi-agent/README.md`](./multi-agent/README.md)
 
 ---
 
 ## 🧪 Offline AI Studio (Mac Only — recommended)
 
-Mac Studio (Apple Silicon) e sob model ek sathe: **DeepSeek 4.1 Flash & Coder**, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline. Oracle/NVIDIA bad, sudhu Mac.
+Mac Studio (Apple Silicon) runs all models on one device: **DeepSeek 4.1 Flash & Coder**, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline. Mac only; Oracle and NVIDIA are excluded.
 
 Full guide: [`offline-ai-studio/MAC-OFFLINE-SETUP.md`](./offline-ai-studio/MAC-OFFLINE-SETUP.md) · Scripts: `offline-ai-studio/scripts/mac-studio-setup.sh`
 
@@ -80,9 +80,9 @@ Full guide: [`offline-ai-studio/MAC-OFFLINE-SETUP.md`](./offline-ai-studio/MAC-O
 ### Highlights
 | | |
 | ⚡ **Zero-setup start** — 1 copy-paste e Ollama + `deepseek-v4.1-flash` + Open WebUI ready. | 🌐 **Bengali-first guide** — সম্পূর্ণ বাংলা নির্দেশিকা (Word) included. |
-| ☁️ **Oracle Always Free** — Ampere ARM 4 OCPU 24GB lifetime ফ্রি, no billing. | 🐳 **Docker-only** — host Ollama conflict nai, port 11434 safe. |
-| 🔒 **Cloudflare Tunnel** — no IP change, no firewall port open, stable `https://` URL. | 💾 **Cloudflare R2 backup** — 10GB ফ্রি, VM erase hole re-pull lagbe na. |
-| 🆓 **HF Spaces fallback** — card na thakle o completely free. | 🧠 **OpenAI-compatible API** — `http://localhost:11434/v1/chat/completions` + OpenCode ready. |
+| ☁️ **Oracle Always Free** — Ampere ARM 4 OCPU 24GB free for life, no billing. | 🐳 **Docker-only** — no host Ollama conflict, port 11434 safe. |
+| 🔒 **Cloudflare Tunnel** — no IP change, no firewall port open, stable `https://` URL. | 💾 **Cloudflare R2 backup** — 10GB free, no re-pull needed after VM erase. |
+| 🆓 **HF Spaces fallback** — free even without a card. | 🧠 **OpenAI-compatible API** — `http://localhost:11434/v1/chat/completions` + OpenCode ready. |
 | 🧪 **Offline AI Studio** — HIDra-30B (uncensored) / LOREA-cyber-coder-30B (ethical) + Qwen2.5-VL + Wan 2.2 + Guaardvark (Mac Studio / NVIDIA). See `offline-ai-studio/README.md`. | |
 
 ---
