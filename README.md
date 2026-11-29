@@ -40,6 +40,11 @@ weights, 8B active per token). It is not a 24 GB model.
 > 30B-class project models (HIDra-30B GGUF, LOREA-30B MLX, Qwen3-Coder-30B) need
 > ~18 GB storage and 16–32 GB memory; they run fully resident on Mac 32GB+ or
 > NVIDIA 24GB and do not need SSD offload. Device mapping is in the same doc.
+>
+> **InferSSD — The world's fastest SSD inference engine** (vendor claim). It
+> indexes expert weights on SSD, streams cache misses into memory on demand, and
+> schedules CPU/GPU work around weight residency. Vendor-published decode speedups
+> reach 17.8× vs llama.cpp on DGX Spark; not independently benchmarked here.
 
 The old version of this repo told people to run `ollama pull deepseek-v4.1-flash`
 on a 24 GB Oracle VM. That never worked: Ollama only publishes `:cloud` tags for
