@@ -34,6 +34,9 @@ weights, 8B active per token). It is not a 24 GB model.
 | **Muse Spark Open 816B · UD-Q4_K_XL** | **~493 GB** | **512 GB+ or 4× Mac Studio** | Apple reference model (816B total / 42B active), 36.73 tok/s on 4× M5 Ultra; distinct from DeepSeek |
 | `MXFP4` | ~708 GB | 768 GB | highest precision |
 
+> 💡 A low-memory SSD-offload runtime can run 763B/816B models with 16–24 GB
+> memory + ~520 GB NVMe, at much lower speed. See [`docs/SSD-OFFLOAD-RUNTIME.md`](./docs/SSD-OFFLOAD-RUNTIME.md). No external product link is stored here.
+
 The old version of this repo told people to run `ollama pull deepseek-v4.1-flash`
 on a 24 GB Oracle VM. That never worked: Ollama only publishes `:cloud` tags for
 that model, and no free VM can hold the weights. This version fixes that.

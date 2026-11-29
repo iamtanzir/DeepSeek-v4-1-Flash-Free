@@ -1,0 +1,56 @@
+# SSD-Offload Runtime (Low-Memory Flagship Path)
+
+Reviewed 27 Nov 2026. Product/engine names are recorded for reference only; no external links are stored in this repository.
+
+## Why this matters
+
+The normal path in this repo needs 288 GB+ combined RAM/VRAM for DeepSeek-V4.1-Flash
+IQ1_M (~259 GB) and 448 GB+ for Q4 (~414 GB). An SSD-offload engine takes a
+different approach: it keeps only active expert weights in memory and streams the
+rest from NVMe storage. This makes 800B-class models possible on much smaller
+memory, at lower speed.
+
+## Published engine figures (not benchmarked in this repo)
+
+| Model | Parameters | Min memory | Recommended memory | Storage |
+|---|---|---|---|---|
+| Qwen3.6 | 35B | 8 GB | 16 GB | 25 GB |
+| DeepSeek V4.1 Flash | 763B | 16 GB | 48 GB | 520 GB |
+| Muse Spark Open | 816B | 24 GB | 48 GB | 520 GB |
+
+Engine: WiCi Infer, powered by the open-source InferSSD engine. It indexes expert
+weights on SSD, streams cache misses into memory on demand, and schedules CPU/GPU
+work around weight residency. It exposes an OpenAI-compatible API, so compatible
+clients (including this repo's router and Open WebUI) can point at it directly.
+
+### Claimed decode throughput vs llama.cpp
+
+| Hardware | Speedup |
+|---|---|
+| MacBook Pro M5 Max, 48 GB unified | 6.2× |
+| RTX 5060 Ti, 16 GB VRAM | 3.7× |
+| RTX 5090, 32 GB VRAM | 9.8× |
+| DGX Spark, 128 GB unified | 17.8× |
+
+These are vendor-published results, not independent tests here. Treat them as
+indicative only.
+
+## How this fits the project
+
+- Use `ollama`/`llama.cpp` for the normal lite stack (8B / 6.7B models).
+- Use the SSD-offload runtime when the task needs a 700B+ model but the machine has
+  only 16–48 GB memory and a large NVMe drive.
+- Update `router-config.json` endpoint if you run this runtime as a node; the
+  router only needs a model name and an OpenAI-compatible URL.
+
+## Limits
+
+- Much slower than fully resident inference; token rate depends on SSD throughput.
+- SSD endurance matters; use a drive with high TBW.
+- Not required for the free/lite path and not required for the 3-Mac role cluster.
+- No account or subscription is needed for the desktop app, but verify the current
+  terms before use.
+
+## Legal
+Use only in authorized environments. ICT Act 2006 / Cyber Security Act 2023 / DMCA apply.
+Model weights remain copyright of their respective owners. Setup text © Tanzir Ahmed — MIT.
