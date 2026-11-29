@@ -1,6 +1,22 @@
 <div align="center">
 
-<img src="./docs/banner.svg" alt="DeepSeek Free — self-hosted Ollama + Open WebUI" width="100%" />
+<!-- INLINE SVG BANNER START -->
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1200 240" role="img">
+  <rect width="1200" height="240" fill="#0b1020"/>
+  <text x="600" y="75" text-anchor="middle" dominant-baseline="middle"
+        font-family="system-ui, -apple-system, sans-serif" font-size="46" font-weight="bold" fill="#ffffff">
+    DeepSeek Free — v4.1 Flash &amp; Coder
+  </text>
+  <text x="600" y="135" text-anchor="middle" dominant-baseline="middle"
+        font-family="system-ui, -apple-system, sans-serif" font-size="20" fill="#22d3ee">
+    Cloud (Oracle) + Local (Mac Studio M5 Ultra) + Fully Offline (AgenticSeek &amp; n8n)
+  </text>
+  <text x="600" y="185" text-anchor="middle" dominant-baseline="middle"
+        font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#a5b4fc">
+    Zero Investment • Lifetime Use • SSD-Offload for 552B Models
+  </text>
+</svg>
+<!-- INLINE SVG BANNER END -->
 
 # DeepSeek Free — v4.1 Flash & Coder
 
@@ -8,7 +24,7 @@
 Works on an 8 GB laptop or the Oracle Always Free VM. Optional high-end local mode for the real 552B DeepSeek-V4.1-Flash. Zero investment, copy-paste only.**
 
 [![GitHub](https://img.shields.io/badge/🚀_GITHUB-iamtanzir%2FDeepSeek--v4--1--Flash--Free-22d3ee?style=for-the-badge&logo=github&logoColor=white)](https://github.com/iamtanzir/DeepSeek-v4-1-Flash-Free)
-[![Version](https://img.shields.io/badge/version-1.1.0-8b5cf6?style=for-the-badge)](https://github.com/iamtanzir/DeepSeek-v4-1-Flash-Free/releases)
+[![Version](https://img.shields.io/badge/version-1.1.2-8b5cf6?style=for-the-badge)](https://github.com/iamtanzir/DeepSeek-v4-1-Flash-Free/releases)
 [![License](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](./LICENSE)
 [![Setup](https://img.shields.io/badge/setup-one--command-f472b6?style=for-the-badge)](#-quick-start)
 [![Cost](https://img.shields.io/badge/cost-$0_lifetime-0ea5e9?style=for-the-badge)](#-cost--limits)
@@ -113,7 +129,8 @@ Full guide: [`offline-ai-studio/MAC-OFFLINE-SETUP.md`](./offline-ai-studio/MAC-O
 
 ### Highlights
 | | |
-| ⚡ **Zero-setup start** — 1 copy-paste e Ollama + `deepseek-v4.1-flash` + Open WebUI ready. | 🌐 **Bengali-first guide** — সম্পূর্ণ বাংলা নির্দেশিকা (Word) included. |
+|---|---|
+| ⚡ **Zero-setup start** — 1 copy-paste e Ollama + `deepseek-r1:8b` + Open WebUI ready. | 🌐 **Bengali-first guide** — সম্পূর্ণ বাংলা নির্দেশিকা (Word) included. |
 | ☁️ **Oracle Always Free** — Ampere ARM 4 OCPU 24GB free for life, no billing. | 🐳 **Docker-only** — no host Ollama conflict, port 11434 safe. |
 | 🔒 **Cloudflare Tunnel** — no IP change, no firewall port open, stable `https://` URL. | 💾 **Cloudflare R2 backup** — 10GB free, no re-pull needed after VM erase. |
 | 🆓 **HF Spaces fallback** — free even without a card. | 🧠 **OpenAI-compatible API** — `http://localhost:11434/v1/chat/completions` + OpenCode ready. |
@@ -490,7 +507,28 @@ DeepSeek-v4-1-Flash-Free/
 ## 🗓️ Changelog
 
 <details open>
-<summary><b>v1.1.0 — current</b></summary>
+<summary><b>v1.1.2 — current</b></summary>
+
+**Documentation & automation**
+- Added architectural pitfalls: Nod tool-call + 64K context, AgenticSeek Docker `host.docker.internal`, HIDra/LOREA separate endpoints, Nod sleep/single-owner limit.
+- Added Unsloth 1017 Engram SSD-offload memory path (128–145 GB RAM) alongside legacy 288 GB full-weight build.
+- Added `agent-automation/UNIFIED-OFFLINE-STACK.md` + endpoint starter scripts.
+- Added inline SVG banner in README (no external image dependency).
+
+</details>
+
+<details>
+<summary><b>v1.1.1</b></summary>
+
+- Corrected `multi-agent` 128GB claim; removed invalid `ollama pull deepseek-v4.1-flash`.
+- Clarified 3-Mac role cluster vs Apple 4-Mac tensor cluster; added Apple MLX source link.
+- Added `mac-512gb` router profile; aligned 256GB wording.
+- Added `CHANGELOG.md`, `scripts/verify-docs.sh`, GitHub Actions CI check.
+
+</details>
+
+<details>
+<summary><b>v1.1.0</b></summary>
 
 **Correctness fixes**
 
