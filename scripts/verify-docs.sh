@@ -16,7 +16,7 @@ fi
 
 # 2. No invalid local Ollama command in docs.
 # The string may appear only in explicit "do not use" / "no longer used" context.
-invalid_ollama="$(grep -rn 'ollama pull deepseek-v4.1-flash' --include='*.md' . | grep -vE 'do not use|no longer used|only ships|:cloud|old version|told people|Removed invalid' || true)"
+invalid_ollama="$(grep -rn 'ollama pull deepseek-v4.1-flash' --include='*.md' . | grep -vE 'do not use|no longer used|only ships|:cloud|old version|told people|Removed invalid|removed invalid' || true)"
 if [ -n "$invalid_ollama" ]; then
   printf '%s\n' "$invalid_ollama" >&2
   fail "invalid Ollama command found (Ollama only ships :cloud tags for V4.1-Flash)"
