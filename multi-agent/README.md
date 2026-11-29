@@ -2,6 +2,14 @@
 
 **Sob model ek sathe parallel run, best answer pick, main chat box e final feedback** — self-hosted AI studio.
 
+## ⚠️ Important — Fully Offline + Offensive Capable
+
+- **100% offline** — no cloud API, no data leaves your machine (Mac Studio / NVIDIA GPU)
+- **Offensive capable** — HIDra-30B (uncensored) generates XSS, SQLi, SSRF, CmdInj, reverse shell, BadUSB/HID payload, script gen
+- **Ethical boundary** — LOREA-30B rejects unauthorized attacks (respects authorization)
+- **Use only authorized environments** — ICT Act 2006 / Cyber Security Act 2023 / DMCA
+- Model weights copyright © respective owners (DeepSeek, Qwen, SAPSAN-SKLEP, Soaperloafidksum, Wan, LTX)
+
 ## Architecture
 
 ```
