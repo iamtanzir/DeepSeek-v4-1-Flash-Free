@@ -41,6 +41,7 @@ for f in \
   offline-ai-studio/README.md \
   offline-ai-studio/MAC-OFFLINE-SETUP.md \
   agent-automation/README.md \
+  agent-automation/UNIFIED-OFFLINE-STACK.md \
   agent-automation/config.ini.example \
   agent-automation/scripts/start-cyber-models.sh \
   scripts/backup-r2.sh \

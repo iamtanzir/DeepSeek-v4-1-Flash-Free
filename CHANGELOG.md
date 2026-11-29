@@ -7,6 +7,7 @@
 - Corrected model tags, hardware tiers, n8n Ollama credential URL, and AgenticSeek `.env` setup.
 - Verified against official AgenticSeek and n8n documentation.
 - Added `start-cyber-models.sh` endpoint starter (HIDra llama.cpp `:8081`, LOREA MLX `:8080`) and endpoint table.
+- Added `agent-automation/UNIFIED-OFFLINE-STACK.md`: Nod (n8n Labs, Apache-2.0) as optional layer, tool-call + 64K context requirement, corrected architecture.
 
 ## [1.1.1] - 2026-11-29
 

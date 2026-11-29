@@ -81,7 +81,7 @@ All models run in parallel, best answer is picked, final feedback goes to the ma
 
 ## 🤖 AgenticSeek + n8n + Ollama (Offline Automation)
 
-Brain + hands + model server — fully local after first download. AgenticSeek plans/browses/codes, n8n triggers and connects workflows, Ollama serves models. Full corrected guide: [`agent-automation/README.md`](./agent-automation/README.md).
+Brain + hands + model server — fully local after first download. AgenticSeek plans/browses/codes, n8n triggers and connects workflows, Ollama serves models. Full corrected guide: [`agent-automation/README.md`](./agent-automation/README.md). Optional Nod (n8n Labs research preview) + full unified architecture: [`UNIFIED-OFFLINE-STACK.md`](./agent-automation/UNIFIED-OFFLINE-STACK.md).
 
 ---
 
@@ -421,6 +421,7 @@ DeepSeek-v4-1-Flash-Free/
 │  └─ CLUSTER-GUIDE.md (in multi-agent/)
 ├─ agent-automation/            # AgenticSeek + n8n + Ollama offline automation
 │  ├─ README.md
+│  ├─ UNIFIED-OFFLINE-STACK.md
 │  ├─ config.ini.example
 │  └─ scripts/agenticseek-setup.sh + n8n-setup.sh + start-cyber-models.sh
 ├─ multi-agent/                  # council architecture + router + MCP config
