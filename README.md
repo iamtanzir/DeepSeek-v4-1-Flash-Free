@@ -74,7 +74,7 @@ Bangla/English, and code. If you want the exact V4.1-Flash model, use the
 
 ## 🤖 Multi-Agent Council (Sub-Agent + Aggregator)
 
-All models run in parallel, best answer is picked, final feedback goes to the main chat box — self-hosted AI studio. Architecture + MCP config + setup: [`multi-agent/README.md`](./multi-agent/README.md)
+All models run in parallel, best answer is picked, final feedback goes to the main chat box — self-hosted AI studio. Architecture + MCP config + setup: [`multi-agent/README.md`](./multi-agent/README.md). Device profiles include `mac-12gb`, `mac-32gb`, `mac-256gb`, `infer-ssd`, and the 3-Mac role cluster `mac-cluster-3` ([`CLUSTER-GUIDE.md`](./multi-agent/CLUSTER-GUIDE.md)).
 
 ---
 
