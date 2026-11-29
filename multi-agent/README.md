@@ -99,6 +99,10 @@ pip install diffusers  # Wan 2.2
 }
 ```
 
+## Mac Cluster (3 Macs) + Maximum Size
+
+Verified guide: [`CLUSTER-GUIDE.md`](./CLUSTER-GUIDE.md). Apple confirmed 4-Mac tensor parallel cluster (36.73 tok/s on 816B model). For this repo, role-based dispatch across 12GB/32GB/256GB Macs is recommended; 2–4 Macs are practical for one large model.
+
 ## Device Profiles — capability-based routing
 
 Use `router.py` to select the right model from the task and the device memory.

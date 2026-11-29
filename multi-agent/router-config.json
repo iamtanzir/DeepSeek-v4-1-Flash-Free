@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "task_routes": {
     "vision": ["qwen2.5-vl:7b", "deepseek-v4.1-flash"],
     "code": ["qwen3-coder:30b-a3b-instruct", "deepseek-coder:6.7b-instruct", "deepseek-coder:33b"],
@@ -32,6 +32,36 @@
       "loading": "all models resident or on-demand",
       "video": true,
       "offensive_30b": true
+    },
+    "mac-cluster-3": {
+      "mode": "role-based-distributed",
+      "device": "3-Mac role cluster (12GB code + 32GB vision/payload + 256GB video/all)",
+      "task_overrides": {
+        "code": ["deepseek-coder:6.7b-instruct"],
+        "vision": ["qwen2.5-vl:7b"],
+        "payload": ["hidra-30b-a3b"],
+        "video": ["wan2.2-ti2v-5b"],
+        "general": ["deepseek-v4.1-flash"]
+      },
+      "models": ["deepseek-coder:6.7b-instruct", "qwen2.5-vl:7b", "hidra-30b-a3b", "wan2.2-ti2v-5b", "deepseek-v4.1-flash", "deepseek-coder:33b", "qwen3-coder:30b-a3b-instruct", "lorea-30b-a3b"],
+      "loading": "each model runs on its assigned node; independent tasks run in parallel across nodes",
+      "video": true,
+      "offensive_30b": true,
+      "nodes": {
+        "code-node": {"ram_gb": 12, "endpoint": "http://code-node.local:11434", "models": ["deepseek-coder:6.7b-instruct", "qwen2.5-vl:7b"]},
+        "vision-payload-node": {"ram_gb": 32, "endpoint": "http://vision-node.local:11434", "models": ["qwen2.5-vl:7b", "hidra-30b-a3b", "wan2.2-ti2v-5b", "deepseek-coder:6.7b-instruct"]},
+        "video-node": {"ram_gb": 256, "endpoint": "http://video-node.local:11434", "models": ["deepseek-v4.1-flash", "deepseek-coder:33b", "qwen3-coder:30b-a3b-instruct", "lorea-30b-a3b", "qwen2.5-vl:7b", "wan2.2-ti2v-5b", "hidra-30b-a3b"]}
+      },
+      "model_node": {
+        "deepseek-coder:6.7b-instruct": "code-node",
+        "qwen2.5-vl:7b": "vision-payload-node",
+        "hidra-30b-a3b": "vision-payload-node",
+        "wan2.2-ti2v-5b": "video-node",
+        "deepseek-v4.1-flash": "video-node",
+        "deepseek-coder:33b": "video-node",
+        "qwen3-coder:30b-a3b-instruct": "video-node",
+        "lorea-30b-a3b": "video-node"
+      }
     },
     "nvidia-24gb": {
       "ram_gb": 64,
