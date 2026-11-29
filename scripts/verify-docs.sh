@@ -64,6 +64,7 @@ grep -qF 'Muse Spark Open 816B · UD-Q4_K_XL' README.md || fail "missing Muse Sp
 grep -qF 'Free · No subscription · No login required' README.md || fail "missing free/no-subscription badge"
 grep -qF 'InferSSD — "The world' README.md || fail "missing InferSSD vendor-claim wording"
 grep -qF 'docs/SSD-OFFLOAD-RUNTIME.md' README.md || fail "missing SSD-offload doc reference"
+grep -qF 'docs/banner.svg' README.md || fail "README must reference docs/banner.svg"
 grep -qF 'multi-agent/README.md' README.md || fail "missing multi-agent reference"
 grep -qF 'offline-ai-studio/MAC-OFFLINE-SETUP.md' README.md || fail "missing offline studio reference"
 

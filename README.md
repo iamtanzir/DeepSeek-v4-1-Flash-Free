@@ -18,6 +18,8 @@
 </svg>
 <!-- INLINE SVG BANNER END -->
 
+> 🖼️ Banner source: [`docs/banner.svg`](./docs/banner.svg) — standalone SVG, also used in the inline version above.
+
 # DeepSeek Free — v4.1 Flash & Coder
 
 **A free, lifetime, self-hosted AI stack: Ollama + Open WebUI + Cloudflare Tunnel + R2 backup.
