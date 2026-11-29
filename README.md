@@ -422,7 +422,7 @@ DeepSeek-v4-1-Flash-Free/
 ├─ agent-automation/            # AgenticSeek + n8n + Ollama offline automation
 │  ├─ README.md
 │  ├─ config.ini.example
-│  └─ scripts/agenticseek-setup.sh + n8n-setup.sh
+│  └─ scripts/agenticseek-setup.sh + n8n-setup.sh + start-cyber-models.sh
 ├─ multi-agent/                  # council architecture + router + MCP config
 │  ├─ README.md
 │  ├─ CLUSTER-GUIDE.md

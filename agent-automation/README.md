@@ -33,6 +33,23 @@ Official sources:
 
 Dynamic loading / Ollama `OLLAMA_MAX_LOADED_MODELS=1` is recommended on <128GB.
 
+## Local Endpoint Map (OpenAI-compatible)
+
+| Model | Runtime | Port | OpenAI Base URL |
+|---|---|---|---|
+| DeepSeek-R1 8B, DeepSeek-Coder, Qwen3-Coder, Qwen2.5-VL | Ollama | 11434 | `http://127.0.0.1:11434/v1` |
+| HIDra-30B (uncensored) | llama.cpp | 8081 | `http://127.0.0.1:8081/v1` |
+| LOREA-30B (ethical, MLX) | MLX server | 8080 | `http://127.0.0.1:8080/v1` |
+| Wan 2.2 (video) | offline studio | — | not a chat endpoint |
+
+Start the two cyber endpoints:
+```bash
+HIDRA_GGUF=/path/to/hidra-30b.q4_K_M.gguf \
+LOREA_MODEL=/path/to/lorea-30b-mlx \
+  ./agent-automation/scripts/start-cyber-models.sh
+```
+Both bind to localhost. `mlx_lm.server` has `--host` (default `127.0.0.1`); use that, not `python -m mlx_lm.server` (deprecated upstream).
+
 ## Step 1 — Ollama models
 
 ```bash

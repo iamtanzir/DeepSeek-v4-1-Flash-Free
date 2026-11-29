@@ -42,6 +42,7 @@ for f in \
   offline-ai-studio/MAC-OFFLINE-SETUP.md \
   agent-automation/README.md \
   agent-automation/config.ini.example \
+  agent-automation/scripts/start-cyber-models.sh \
   scripts/backup-r2.sh \
   scripts/restore-r2.sh \
   scripts/infer-ssd-setup.sh \

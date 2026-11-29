@@ -6,6 +6,7 @@
 - `agent-automation/`: AgenticSeek + n8n + Ollama offline automation guide, config template, setup scripts.
 - Corrected model tags, hardware tiers, n8n Ollama credential URL, and AgenticSeek `.env` setup.
 - Verified against official AgenticSeek and n8n documentation.
+- Added `start-cyber-models.sh` endpoint starter (HIDra llama.cpp `:8081`, LOREA MLX `:8080`) and endpoint table.
 
 ## [1.1.1] - 2026-11-29
 
