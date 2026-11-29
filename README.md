@@ -58,7 +58,7 @@ Bangla/English, and code. If you want the exact V4.1-Flash model, use the
 
 ## 🧪 Offline AI Studio (Mac Only — recommended)
 
-Mac Studio (Apple Silicon) e sob model ek sathe: DeepSeek 4.1 Flash & Coder, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline. Oracle/NVIDIA bad, sudhu Mac.
+Mac Studio (Apple Silicon) e sob model ek sathe: **DeepSeek 4.1 Flash & Coder**, Qwen3-Coder-30B, HIDra-30B, LOREA-30B (MLX), Qwen2.5-VL, Wan 2.2 — $0 cloud, fully offline. Oracle/NVIDIA bad, sudhu Mac.
 
 Full guide: [`offline-ai-studio/MAC-OFFLINE-SETUP.md`](./offline-ai-studio/MAC-OFFLINE-SETUP.md) · Scripts: `offline-ai-studio/scripts/mac-studio-setup.sh`
 
