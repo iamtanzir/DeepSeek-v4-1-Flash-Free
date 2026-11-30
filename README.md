@@ -92,7 +92,7 @@ Brain + hands + model server — fully local after first download. AgenticSeek p
 
 > Verified pitfalls: `OLLAMA_CONTEXT_LENGTH=65536` + tool-call model required for Nod; AgenticSeek-in-Docker needs `host.docker.internal`; HIDra/LOREA use separate endpoints (`:8081`/`:8080`); DeepSeek 1017 Engram GGUF can use 128–145 GB RAM with n-gram on SSD (legacy full-weight build still needs 288 GB).
 
-> **Unsloth or Guaardvark?** Unsloth downloads/runs/trains models; Guaardvark is the all-in-one studio. Decision table: [`docs/UNSLOTH-VS-GUAARDVARK.md`](./docs/UNSLOTH-VS-GUAARDVARK.md).
+> **Unsloth or Guaardvark?** Unsloth downloads/runs/trains models; Guaardvark is the all-in-one studio. Decision table: [`docs/UNSLOTH-VS-GUAARDVARK.md`](./docs/UNSLOTH-VS-GUAARDVARK.md). Optional Guaardvark add (no replacement): [`docs/GUAARDVARK-OPTIONAL.md`](./docs/GUAARDVARK-OPTIONAL.md). HIDra/LOREA stay in the authorized red-team / CTF / lab boundary.
 
 ---
 

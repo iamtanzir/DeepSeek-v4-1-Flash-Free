@@ -44,6 +44,7 @@ for f in \
   agent-automation/UNIFIED-OFFLINE-STACK.md \
   agent-automation/config.ini.example \
   docs/UNSLOTH-VS-GUAARDVARK.md \
+  docs/GUAARDVARK-OPTIONAL.md \
   agent-automation/scripts/start-cyber-models.sh \
   scripts/backup-r2.sh \
   scripts/restore-r2.sh \
