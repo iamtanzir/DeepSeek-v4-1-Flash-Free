@@ -94,6 +94,8 @@ Brain + hands + model server — fully local after first download. AgenticSeek p
 
 > **Unsloth or Guaardvark?** Unsloth downloads/runs/trains models; Guaardvark is the all-in-one studio. Decision table: [`docs/UNSLOTH-VS-GUAARDVARK.md`](./docs/UNSLOTH-VS-GUAARDVARK.md). Optional Guaardvark add (no replacement): [`docs/GUAARDVARK-OPTIONAL.md`](./docs/GUAARDVARK-OPTIONAL.md). HIDra/LOREA stay in the authorized red-team / CTF / lab boundary.
 
+> **App design standard:** Impeccable (Apache-2.0) — `npx impeccable install`, then `/impeccable init` → `shape` → `critique`/`audit`/`detect` → `polish`. Guide: [`docs/IMPECCABLE-SKILL.md`](./docs/IMPECCABLE-SKILL.md).
+
 ---
 
 ## 🧪 Offline AI Studio (Mac Only — recommended)
@@ -430,6 +432,9 @@ DeepSeek-v4-1-Flash-Free/
 │  ├─ FINAL-HARDWARE-MODEL-LIST.md
 │  ├─ HARDWARE-SOFTWARE.md
 │  ├─ SSD-OFFLOAD-RUNTIME.md
+│  ├─ UNSLOTH-VS-GUAARDVARK.md
+│  ├─ GUAARDVARK-OPTIONAL.md
+│  ├─ IMPECCABLE-SKILL.md
 │  └─ CLUSTER-GUIDE.md (in multi-agent/)
 ├─ agent-automation/            # AgenticSeek + n8n + Ollama offline automation
 │  ├─ README.md

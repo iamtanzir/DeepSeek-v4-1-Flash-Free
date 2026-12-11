@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.3] - 2026-11-30
+
+### Added
+- `docs/IMPECCABLE-SKILL.md`: official Impeccable links, install commands, init→shape→critique/audit→polish workflow, craft floor for future apps.
+- Local OpenCode `impeccable-design` skill templates: `PRODUCT.template.md`, `DESIGN.template.md`, `QUICKSTART.md` (global install verified: `impeccable 4.13.8`, engine `0.1.42`).
+- `scripts/verify-docs.sh` checks for the Impeccable reference and official links.
+
 ## [1.1.2] - 2026-11-29
 
 ### Added

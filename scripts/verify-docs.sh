@@ -45,6 +45,7 @@ for f in \
   agent-automation/config.ini.example \
   docs/UNSLOTH-VS-GUAARDVARK.md \
   docs/GUAARDVARK-OPTIONAL.md \
+  docs/IMPECCABLE-SKILL.md \
   agent-automation/scripts/start-cyber-models.sh \
   scripts/backup-r2.sh \
   scripts/restore-r2.sh \
@@ -83,5 +84,10 @@ grep -q 'deepseek-r1:8b' colab/README.md || fail "Colab guide must state it runs
 # 10. Backup script must not upload models to R2 by default.
 grep -q -- '--include-models' scripts/backup-r2.sh || fail "backup-r2.sh missing --include-models option"
 grep -q 'INCLUDE_MODELS" = "1"' scripts/backup-r2.sh || fail "backup-r2.sh must gate model upload behind --include-models"
+
+# 11. Impeccable design skill reference stays linked with official sources.
+grep -qF 'https://github.com/pbakaus/impeccable' docs/IMPECCABLE-SKILL.md || fail "missing Impeccable GitHub link"
+grep -qF 'npx impeccable install' docs/IMPECCABLE-SKILL.md || fail "missing Impeccable install command"
+grep -qF 'docs/IMPECCABLE-SKILL.md' README.md || fail "README must link docs/IMPECCABLE-SKILL.md"
 
 echo "All documentation checks passed."
