@@ -162,14 +162,14 @@ built from `desktop/studio.spec` and copied by the script. Only the landing page
 and the download can live on Cloudflare: the desktop app itself runs on Windows,
 and the models stay on the user's PC.
 
-**The .exe is signed with a local code-signing identity, `CN=Tanzir Ahmed`**
-(valid until 2029). This PC trusts it, so Windows shows Tanzir Ahmed as the
-publisher here. Other PCs do not trust a self-signed certificate and still warn:
-for them you need a code-signing certificate from a public CA, then
-`powershell -File scripts/sign-exe.ps1 -Pfx cert.pfx` (or `-Thumbprint`),
-rebuild the site and redeploy. The publisher name is locked in
-`desktop/studio/__init__.py`, `desktop/version_info.txt` and the landing page by
-`scripts/verify-docs.sh`.
+**The .exe is not code-signed**, so SmartScreen says `Publisher: Unknown publisher`.
+The publisher name is locked as Tanzir Ahmed in the app, the exe version
+resource and the landing page (`scripts/verify-docs.sh`), but Windows only shows
+it when the file is signed by a certificate it trusts. A self-signed certificate
+was tried and removed from this PC on request; the script is ready for a real
+one: `powershell -File scripts/sign-exe.ps1 -Pfx cert.pfx` (or `-Thumbprint`),
+then rebuild the site and redeploy. Until then, verify the SHA-256 or build from
+source.
 
 ---
 

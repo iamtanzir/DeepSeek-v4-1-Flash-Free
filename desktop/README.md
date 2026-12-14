@@ -1,4 +1,4 @@
-# Tanzir AI Studio
+﻿# Tanzir AI Studio
 
 A local Windows desktop app for the DeepSeek V4.1 Flash free stack.
 Publisher: **Tanzir Ahmed** · MIT.
@@ -139,9 +139,9 @@ desktop/
 - **Pulled skills are text only.** The pull accepts `https://` addresses, caps
   documents at 256 KB (pages and trees at 2 MB), stores only the short rules you
   keep, and never executes scripts bundled with a skill.
-- **The executable is signed** with the local identity `CN=Tanzir Ahmed`
-  (`scripts/sign-exe.ps1 -Verify`). A signature from a public CA is still needed
-  for other PCs to trust it, and the published SHA-256 lets anyone check the
-  download.
+- **The executable is unsigned by default** (`scripts/sign-exe.ps1 -Verify`
+  reports the state), so SmartScreen shows `Unknown publisher`. Once a
+  code-signing certificate exists, `scripts/sign-exe.ps1` signs the build; the
+  published SHA-256 lets anyone check the download meanwhile.
 - HIDra and LOREA are cyber-tuned. Use them only on systems you own or have
   written permission to test: authorized red-team, CTF, and lab work.

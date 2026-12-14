@@ -27,7 +27,7 @@
 
 ### Notes
 - The publisher identity is locked as **Tanzir Ahmed**: the app constant, the exe version resource, the landing page, and a `verify-docs.sh` guard.
-- The current .exe is signed with a self-signed code-signing certificate (`CN=Tanzir Ahmed`, valid until 2029) trusted only on this PC. Windows on other PCs still warns until a certificate from a public CA signs the build; `scripts/sign-exe.ps1 -Pfx` / `-Thumbprint` is ready for that.
+- A self-signed `CN=Tanzir Ahmed` certificate was tried and then removed from the PC on request; the published .exe is unsigned again and SmartScreen shows `Unknown publisher`. A certificate from a public CA is the only way to change that; `scripts/sign-exe.ps1 -Pfx` / `-Thumbprint` is ready for it.
 
 ## [1.3.1] - 2026-12-14
 
