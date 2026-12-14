@@ -1,0 +1,826 @@
+"use strict";
+
+/* ============================================================
+   Tanzir AI Studio — front end
+   Talks only to the studio's own loopback server, and only with
+   the per-run token the server injected into this page.
+   ============================================================ */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const TOKEN = (document.querySelector('meta[name="studio-token"]') || {}).content || "";
+const TOKEN_READY = Boolean(TOKEN) && TOKEN !== "__STUDIO_TOKEN__";
+const GB = 1024 ** 3;
+
+const FIT_LABEL = {
+  fits: "Fits",
+  ssd: "SSD path",
+  "too-large": "Too large",
+  unset: "—",
+};
+
+const state = {
+  machine: null,
+  catalog: [],
+  quick: [],
+  jobs: [],
+  repo: null,
+  query: "",
+  fitOnly: false,
+  fileSort: "size",
+  poll: 0,
+  inspecting: false,
+};
+
+/* ----------------------------- utilities ----------------------------- */
+
+function fmtBytes(value) {
+  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  if (value < 1000) return `${value} B`;
+  const kb = value / 1024;
+  if (kb < 1000) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
+  const mb = value / 1024 ** 2;
+  if (mb < 1000) return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
+  const gb = value / GB;
+  return `${gb >= 100 ? Math.round(gb) : gb.toFixed(1)} GB`;
+}
+
+function fmtCount(value) {
+  if (value === null || value === undefined) return "—";
+  return new Intl.NumberFormat("en-US").format(value);
+}
+
+function fmtDate(iso) {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+async function api(path, { method = "GET", body } = {}) {
+  if (!TOKEN_READY) {
+    throw new Error("Open the studio with `python app.py` — this copy has no session token.");
+  }
+  const res = await fetch(path, {
+    method,
+    cache: "no-store",
+    headers: {
+      "X-Studio-Token": TOKEN,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `The studio answered HTTP ${res.status}.`);
+  return data;
+}
+
+function toast(message, tone = "") {
+  const box = $("#toasts");
+  if (!box) return;
+  const el = document.createElement("p");
+  el.className = "toast";
+  if (tone) el.dataset.tone = tone;
+  el.textContent = message;
+  box.append(el);
+  setTimeout(() => el.remove(), 4600);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const holder = document.createElement("textarea");
+    holder.value = text;
+    holder.setAttribute("readonly", "");
+    holder.style.position = "fixed";
+    holder.style.top = "-1000px";
+    document.body.append(holder);
+    holder.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    holder.remove();
+    return ok;
+  }
+}
+
+function setStat(id, big, small) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = "";
+  el.append(document.createTextNode(big));
+  if (small) {
+    const note = document.createElement("small");
+    note.textContent = ` ${small}`;
+    el.append(note);
+  }
+}
+
+function fitBadge(fit) {
+  const span = document.createElement("span");
+  span.className = "fit";
+  span.dataset.fit = fit;
+  const bar = document.createElement("span");
+  bar.className = "bar";
+  bar.setAttribute("aria-hidden", "true");
+  span.append(bar, document.createTextNode(FIT_LABEL[fit] || "—"));
+  return span;
+}
+
+function button(label, className, onClick) {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = className;
+  el.textContent = label;
+  el.addEventListener("click", onClick);
+  return el;
+}
+
+/* ------------------------------- fit -------------------------------- */
+
+function fitFor(model) {
+  if (!state.machine) return "unset";
+  const ram = state.machine.ram_total_gb || 0;
+  if (ram >= model.floor_gb) return "fits";
+  if (String(model.floor_text || "").toLowerCase().includes("ssd")) return "ssd";
+  return "too-large";
+}
+
+/* ----------------------------- machine ------------------------------ */
+
+function renderMachine() {
+  const m = state.machine;
+  if (!m) return;
+
+  setStat("stat-ram", `${m.ram_total_gb} GB`, "installed");
+  $("#stat-ram-note").textContent = `${m.ram_free_gb} GB free right now`;
+
+  setStat("stat-disk", fmtBytes(m.disk_free_gb * GB), "free");
+  $("#stat-disk-note").textContent = `of ${fmtBytes(m.disk_total_gb * GB)} at the model folder`;
+
+  setStat("stat-cpu", m.cpu || "Unknown CPU");
+  $("#stat-cpu-note").textContent = `${m.cores} logical cores · ${m.arch}`;
+
+  setStat("stat-os", m.os || "Unknown system");
+  $("#stat-os-note").textContent = `Python ${m.python}`;
+
+  const path = $("#models-path");
+  path.value = m.models_dir;
+  path.title = m.models_dir;
+
+  renderVerdict();
+  renderOllama();
+}
+
+function renderVerdict() {
+  const el = $("#fit-verdict");
+  if (!el) return;
+  if (!state.machine || !state.catalog.length) {
+    el.textContent = "Measuring this machine…";
+    return;
+  }
+
+  const ram = state.machine.ram_total_gb;
+  const freeDisk = state.machine.disk_free_gb;
+  const fit = state.catalog.filter((model) => fitFor(model) === "fits");
+  const best = fit.sort((a, b) => b.floor_gb - a.floor_gb)[0];
+  const text = document.createElement("span");
+
+  if (best) {
+    text.append(
+      document.createTextNode(
+        `${ram} GB installed: ${best.label} is the largest resident model here, at ${best.floor_text}. `
+      )
+    );
+    const strong = document.createElement("strong");
+    strong.textContent = `${fit.length} of ${state.catalog.length}`;
+    text.append(strong, document.createTextNode(" catalog entries fit without offload."));
+  } else {
+    text.append(
+      document.createTextNode(
+        `${ram} GB installed: nothing in the catalog fits resident. The SSD-offload path or a smaller model is the honest next step.`
+      )
+    );
+  }
+
+  const disk = document.createElement("span");
+  disk.className = "stat-n";
+  disk.textContent = ` ${fmtBytes(freeDisk * GB)} free for weights.`;
+  text.append(disk);
+
+  el.textContent = "";
+  el.append(text);
+}
+
+function renderOllama() {
+  const rows = $("#ollama-rows");
+  const wrap = $("#ollama-wrap");
+  const note = $("#ollama-note");
+  if (!rows || !wrap || !note) return;
+
+  const models = (state.machine && state.machine.ollama) || [];
+  rows.textContent = "";
+
+  if (!models.length) {
+    wrap.hidden = true;
+    note.textContent = "Nothing answering on 11434, or no models pulled yet.";
+    return;
+  }
+
+  let total = 0;
+  for (const item of models) {
+    total += item.size || 0;
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.className = "mono";
+    th.textContent = item.name || "—";
+    const size = document.createElement("td");
+    size.className = "num mono";
+    size.dataset.label = "Size on disk";
+    size.textContent = fmtBytes(item.size);
+    const modified = document.createElement("td");
+    modified.dataset.label = "Modified";
+    modified.textContent = fmtDate(item.modified);
+    tr.append(th, size, modified);
+    rows.append(tr);
+  }
+
+  wrap.hidden = false;
+  note.textContent = `${models.length} model${models.length === 1 ? "" : "s"} · ${fmtBytes(total)} on disk`;
+}
+
+/* ------------------------------ models ------------------------------ */
+
+function renderModels() {
+  const tbody = $("#model-rows");
+  if (!tbody) return;
+  tbody.textContent = "";
+
+  const query = state.query.trim().toLowerCase();
+  let shown = 0;
+  let hidden = 0;
+
+  for (const model of state.catalog) {
+    const fit = fitFor(model);
+    const haystack = `${model.label} ${model.id} ${model.shape} ${model.use}`.toLowerCase();
+    const matches = !query || haystack.includes(query);
+    const fits = fit === "fits" || fit === "ssd";
+
+    if (!matches || (state.fitOnly && !fits)) {
+      hidden += 1;
+      continue;
+    }
+
+    const tr = document.createElement("tr");
+    tr.dataset.fit = fit;
+
+    const th = document.createElement("th");
+    th.scope = "row";
+    const wrap = document.createElement("div");
+    wrap.className = "model-name";
+    const name = document.createElement("span");
+    name.className = "id";
+    name.textContent = model.label;
+    const meta = document.createElement("span");
+    meta.className = "task";
+    meta.textContent = `${model.id} · ${model.use}`;
+    wrap.append(name, meta);
+    th.append(wrap);
+
+    const shape = document.createElement("td");
+    shape.dataset.label = "Shape";
+    shape.textContent = model.shape;
+
+    const floor = document.createElement("td");
+    floor.className = "num";
+    floor.dataset.label = "Memory floor";
+    floor.textContent = model.floor_text;
+
+    const fitCell = document.createElement("td");
+    fitCell.dataset.label = "Fit";
+    fitCell.append(fitBadge(fit));
+
+    const action = document.createElement("td");
+    action.className = "cell-action";
+    if (model.source && model.source.kind === "hf") {
+      action.append(
+        button("Get", "btn btn-ghost", () => {
+          openRepo(model.source.repo);
+        })
+      );
+    } else if (model.source && model.source.kind === "ollama") {
+      action.append(
+        button("Copy pull", "btn btn-ghost", async () => {
+          const cmd = `ollama pull ${model.source.tag}`;
+          const ok = await copyText(cmd);
+          toast(ok ? `Copied: ${cmd}` : cmd, ok ? "good" : "bad");
+        })
+      );
+    } else {
+      const note = document.createElement("span");
+      note.className = "mono";
+      note.style.color = "var(--text-3)";
+      note.textContent = "project script";
+      note.title = model.source ? model.source.label : "local";
+      action.append(note);
+    }
+
+    tr.append(th, shape, floor, fitCell, action);
+    tbody.append(tr);
+    shown += 1;
+  }
+
+  const count = $("#model-count");
+  if (count) {
+    const total = state.catalog.length;
+    count.textContent = total
+      ? `${shown} of ${total} shown${hidden ? ` · ${hidden} filtered` : ""}`
+      : "Catalog did not load.";
+    count.dataset.tone = shown ? "" : "warn";
+  }
+
+  if (!shown) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 5;
+    td.className = "empty";
+    td.textContent = "No model matches that filter on this machine. Clear it, or turn off “Only what fits”.";
+    tr.append(td);
+    tbody.append(tr);
+  }
+}
+
+/* ------------------------------ library ----------------------------- */
+
+function renderQuickRepos() {
+  const box = $("#quick-repos");
+  if (!box) return;
+  box.textContent = "";
+  for (const repo of state.quick) {
+    const chip = button(repo.split("/").pop(), "chip", () => openRepo(repo));
+    chip.title = repo;
+    box.append(chip);
+  }
+}
+
+async function openRepo(repo) {
+  const input = $("#repo-input");
+  if (input) input.value = repo;
+  const library = document.getElementById("library");
+  if (library) library.scrollIntoView({ behavior: "smooth", block: "start" });
+  await inspect(repo);
+}
+
+async function inspect(repo) {
+  if (state.inspecting) return;
+  const clean = String(repo || "").trim();
+  const errorBox = $("#repo-error");
+  const panel = $("#repo-panel");
+  const buttonEl = $("#inspect-btn");
+
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(clean)) {
+    if (errorBox) {
+      errorBox.hidden = false;
+      errorBox.textContent = "A repository looks like owner/name — for example owner/Model-GGUF.";
+    }
+    if (panel) panel.hidden = true;
+    return;
+  }
+
+  state.inspecting = true;
+  if (buttonEl) {
+    buttonEl.disabled = true;
+    buttonEl.textContent = "Reading…";
+  }
+  if (errorBox) errorBox.hidden = true;
+
+  try {
+    const data = await api(`/api/hf?repo=${encodeURIComponent(clean)}`);
+    state.repo = data;
+    renderRepo(data);
+  } catch (error) {
+    state.repo = null;
+    if (panel) panel.hidden = true;
+    if (errorBox) {
+      errorBox.hidden = false;
+      errorBox.textContent = error.message;
+    }
+  } finally {
+    state.inspecting = false;
+    if (buttonEl) {
+      buttonEl.disabled = false;
+      buttonEl.textContent = "Inspect";
+    }
+  }
+}
+
+function renderRepo(data) {
+  const panel = $("#repo-panel");
+  if (!panel) return;
+
+  panel.hidden = false;
+  $("#repo-name").textContent = data.repo;
+  $("#repo-license").textContent = data.license ? `license: ${data.license}` : "license not stated";
+  $("#repo-total").textContent = fmtBytes(data.total_bytes);
+  $("#repo-files").textContent = `${data.files.length} files`;
+  $("#repo-downloads").textContent = `${fmtCount(data.downloads)} downloads · ${fmtCount(data.likes)} likes`;
+
+  const free = (state.machine && state.machine.disk_free_gb ? state.machine.disk_free_gb : 0) * GB;
+  const fitsDisk = free > 0 && data.total_bytes <= free;
+  const note = $("#repo-fit-note");
+  if (note) {
+    note.textContent = fitsDisk
+      ? `${fmtBytes(data.total_bytes)} fits in ${fmtBytes(free)} free.`
+      : `${fmtBytes(data.total_bytes)} needs more than the ${fmtBytes(free)} free at the model folder.`;
+    note.dataset.tone = fitsDisk ? "" : "warn";
+  }
+
+  const all = $("#download-all");
+  if (all) {
+    all.textContent = `Download all · ${fmtBytes(data.total_bytes)}`;
+    all.disabled = !fitsDisk;
+    all.title = fitsDisk ? "" : "Not enough free disk on the model volume.";
+  }
+
+  const sort = $("#file-sort");
+  if (sort) {
+    sort.hidden = false;
+    sort.textContent = state.fileSort === "size" ? "Largest first" : "By name";
+  }
+
+  renderFiles(data, free);
+}
+
+function renderFiles(data, free) {
+  const list = $("#file-list");
+  if (!list) return;
+  list.textContent = "";
+
+  const files = [...data.files].sort((a, b) =>
+    state.fileSort === "name"
+      ? a.name.localeCompare(b.name)
+      : (b.size || 0) - (a.size || 0)
+  );
+
+  for (const file of files.slice(0, 400)) {
+    const row = document.createElement("div");
+    row.className = "file";
+
+    const name = document.createElement("span");
+    name.className = "file-name";
+    name.textContent = file.name;
+    name.title = file.name;
+
+    const size = document.createElement("span");
+    size.className = "file-size";
+    size.textContent = fmtBytes(file.size);
+
+    const fits = !file.size || file.size <= free;
+    const get = button("Get", "btn btn-ghost", () => download(data.repo, [file.name]));
+    get.setAttribute("aria-label", `Download ${file.name}`);
+    get.disabled = !fits;
+    get.title = fits ? "" : "Larger than the free space at the model folder.";
+
+    row.append(name, size, get);
+    list.append(row);
+  }
+}
+
+/* ----------------------------- transfers ---------------------------- */
+
+function hasActive() {
+  return state.jobs.some((job) => job.state === "queued" || job.state === "running");
+}
+
+function renderJobs() {
+  const list = $("#job-list");
+  const note = $("#transfer-note");
+  if (!list) return;
+
+  const active = state.jobs.filter((job) => job.state === "queued" || job.state === "running").length;
+  if (note) {
+    note.textContent = active
+      ? `${active} in flight · ${state.jobs.length} in this session`
+      : state.jobs.length
+        ? `${state.jobs.length} finished · nothing in flight`
+        : "Nothing in flight.";
+  }
+
+  list.textContent = "";
+
+  if (!state.jobs.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    const strong = document.createElement("strong");
+    strong.textContent = "No transfers yet. ";
+    empty.append(
+      strong,
+      document.createTextNode(
+        "Inspect a repository in the library, then pick the files you want. Every file is written to the model folder shown above."
+      )
+    );
+    list.append(empty);
+    return;
+  }
+
+  for (const job of state.jobs) {
+    const card = document.createElement("div");
+    card.className = "job";
+    card.dataset.state = job.state;
+
+    const head = document.createElement("div");
+    head.className = "job-head";
+
+    const idBlock = document.createElement("div");
+    idBlock.style.minWidth = "0";
+    const name = document.createElement("p");
+    name.className = "job-name";
+    name.textContent = job.file;
+    name.title = job.file;
+    const repo = document.createElement("p");
+    repo.className = "job-repo";
+    repo.textContent = job.repo;
+    idBlock.append(name, repo);
+
+    const stateEl = document.createElement("span");
+    stateEl.className = "job-state";
+    stateEl.textContent = job.state === "done" ? "Complete" : job.state;
+    head.append(idBlock, stateEl);
+
+    const track = document.createElement("div");
+    track.className = "progress";
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-label", `${job.file} progress`);
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+    const fill = document.createElement("span");
+    const pct =
+      job.expected && job.expected > 0
+        ? Math.min(100, Math.max(0, (job.done / job.expected) * 100))
+        : job.state === "done"
+          ? 100
+          : 0;
+    fill.style.width = `${pct.toFixed(1)}%`;
+    track.setAttribute("aria-valuenow", String(Math.round(pct)));
+    track.append(fill);
+
+    const foot = document.createElement("div");
+    foot.className = "job-foot";
+
+    const detail = document.createElement("span");
+    detail.className = "mono";
+    const parts = [
+      job.expected ? `${fmtBytes(job.done)} of ${fmtBytes(job.expected)}` : fmtBytes(job.done),
+      job.state === "running" && job.speed_bps ? `${fmtBytes(job.speed_bps)}/s` : null,
+      job.error || null,
+    ].filter(Boolean);
+    detail.textContent = parts.join(" · ");
+
+    foot.append(detail);
+    if (job.state === "queued" || job.state === "running") {
+      foot.append(
+        button("Cancel", "btn btn-ghost", async () => {
+          try {
+            await api("/api/jobs/cancel", { method: "POST", body: { id: job.id } });
+            await refreshJobs();
+          } catch (error) {
+            toast(error.message, "bad");
+          }
+        })
+      );
+    }
+
+    card.append(head, track, foot);
+    list.append(card);
+  }
+}
+
+async function refreshJobs() {
+  try {
+    const data = await api("/api/jobs");
+    state.jobs = data.jobs || [];
+    renderJobs();
+    if (hasActive()) startPolling();
+    else stopPolling();
+  } catch {
+    /* a failed poll is not worth a toast */
+  }
+}
+
+function startPolling() {
+  if (state.poll) return;
+  state.poll = window.setInterval(refreshJobs, 1100);
+}
+
+function stopPolling() {
+  if (!state.poll) return;
+  window.clearInterval(state.poll);
+  state.poll = 0;
+  loadStatus();
+}
+
+async function download(repo, files) {
+  if (!files.length) return;
+  try {
+    const data = await api("/api/jobs", { method: "POST", body: { repo, files } });
+    state.jobs = [...data.jobs, ...state.jobs];
+    renderJobs();
+    startPolling();
+    const target = document.getElementById("transfers");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    toast(`Queued ${files.length} file${files.length === 1 ? "" : "s"}.`, "good");
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+/* ------------------------------ status ------------------------------ */
+
+async function loadStatus() {
+  try {
+    const data = await api("/api/status");
+    state.machine = data.machine;
+    state.catalog = data.catalog || [];
+    state.quick = data.quick_repos || [];
+    state.machine.ollama = data.ollama || [];
+
+    const version = $("#app-version");
+    if (version) version.textContent = `${data.app.name} v${data.app.version} · ${data.app.license}`;
+
+    const tokenNote = $("#token-state");
+    if (tokenNote) {
+      tokenNote.textContent = data.hf_token
+        ? " A token is set for this run."
+        : " No HF_TOKEN is set for this run.";
+    }
+
+    const disk = $("#stat-disk");
+    if (disk) disk.title = `Model folder: ${data.machine.models_dir}`;
+
+    renderMachine();
+    renderModels();
+    renderQuickRepos();
+  } catch (error) {
+    toast(error.message, "bad");
+    const verdict = $("#fit-verdict");
+    if (verdict) verdict.textContent = "Machine facts did not load. Is the studio server still running?";
+  }
+}
+
+async function probe() {
+  const btn = $("#probe");
+  if (btn) btn.disabled = true;
+  try {
+    const data = await api("/api/health");
+    for (const item of data.endpoints) {
+      const lamp = document.querySelector(`.lamp[data-lamp="${item.key}"]`);
+      if (!lamp) continue;
+      const dot = lamp.querySelector(".dot");
+      const stateName = item.state === "live" ? "live" : "down";
+      dot.dataset.state = stateName;
+      lamp.title = item.detail;
+    }
+    const live = data.endpoints.filter((item) => item.state === "live").length;
+    toast(
+      live ? `${live} of ${data.endpoints.length} endpoints answered.` : "No endpoint answered just now — that is a real answer, not an error.",
+      live ? "good" : ""
+    );
+  } catch (error) {
+    toast(error.message, "bad");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ------------------------------ chrome ------------------------------ */
+
+function tick() {
+  const clock = $("#clock");
+  if (!clock) return;
+  const now = new Date();
+  clock.textContent = now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+}
+
+function trackSections() {
+  const links = $$(".nav-link");
+  const sections = links
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  const update = () => {
+    let current = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= 120) current = section;
+    }
+    for (const link of links) {
+      if (current && link.getAttribute("href") === `#${current.id}`) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+  };
+
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+}
+
+function tilt() {
+  const card = document.querySelector(".masthead");
+  if (!card) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(pointer: coarse)").matches) return;
+
+  const reset = () => {
+    card.style.transform = "";
+  };
+
+  card.addEventListener("pointermove", (event) => {
+    const rect = card.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(1200px) rotateY(${(x * 2.6).toFixed(2)}deg) rotateX(${(-y * 2.4).toFixed(2)}deg)`;
+  });
+  card.addEventListener("pointerleave", reset);
+  card.addEventListener("pointercancel", reset);
+}
+
+/* ------------------------------- init ------------------------------- */
+
+function init() {
+  tick();
+  window.setInterval(tick, 20000);
+  trackSections();
+  tilt();
+
+  $("#repo-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    inspect($("#repo-input").value);
+  });
+
+  $("#fit-only")?.addEventListener("change", (event) => {
+    state.fitOnly = event.target.checked;
+    renderModels();
+  });
+
+  $("#model-search")?.addEventListener("input", (event) => {
+    state.query = event.target.value;
+    renderModels();
+  });
+
+  $("#probe")?.addEventListener("click", probe);
+  $("#reveal")?.addEventListener("click", reveal);
+  $("#reveal-2")?.addEventListener("click", reveal);
+
+  $("#download-all")?.addEventListener("click", () => {
+    if (!state.repo) return;
+    download(state.repo.repo, state.repo.files.slice(0, 64).map((file) => file.name));
+  });
+
+  $("#file-sort")?.addEventListener("click", () => {
+    state.fileSort = state.fileSort === "size" ? "name" : "size";
+    const sort = $("#file-sort");
+    if (sort) sort.textContent = state.fileSort === "size" ? "Largest first" : "By name";
+    if (state.repo) {
+      const free = (state.machine && state.machine.disk_free_gb ? state.machine.disk_free_gb : 0) * GB;
+      renderFiles(state.repo, free);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (event.key === "/" && !typing) {
+      event.preventDefault();
+      $("#model-search")?.focus();
+    }
+    if (event.key === "Escape" && document.activeElement === $("#model-search")) {
+      $("#model-search").value = "";
+      state.query = "";
+      renderModels();
+      document.activeElement.blur();
+    }
+  });
+
+  loadStatus().then(() => {
+    probe();
+    refreshJobs();
+  });
+}
+
+async function reveal() {
+  try {
+    const data = await api("/api/reveal", { method: "POST", body: { target: "models" } });
+    toast(`Opened ${data.opened}`, "good");
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+init();

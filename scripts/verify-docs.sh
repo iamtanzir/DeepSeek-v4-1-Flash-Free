@@ -28,7 +28,7 @@ if grep -rnE '128GB.*all models|all models.*128GB|256GB.*all models|all models.*
 fi
 
 # 4. No external product-site URL stored in code/docs.
-if grep -rn 'wici\.ai' --include='*.md' --include='*.sh' --include='*.ps1' --include='*.py' --include='*.json' --include='*.yml' --include='*.yaml' . ; then
+if grep -rn 'wici\.ai' --include='*.md' --include='*.sh' --include='*.ps1' --include='*.py' --include='*.json' --include='*.yml' --include='*.yaml' --include='*.html' --include='*.css' --include='*.js' . ; then
   fail "external product-site URL found"
 fi
 
@@ -46,6 +46,15 @@ for f in \
   docs/UNSLOTH-VS-GUAARDVARK.md \
   docs/GUAARDVARK-OPTIONAL.md \
   docs/IMPECCABLE-SKILL.md \
+  PRODUCT.md \
+  DESIGN.md \
+  dashboard/index.html \
+  dashboard/assets/app.css \
+  dashboard/assets/app.js \
+  dashboard/README.md \
+  dashboard/stack.json \
+  dashboard/assets/fonts/bricolage-grotesque-latin.woff2 \
+  dashboard/assets/fonts/jetbrains-mono-latin.woff2 \
   agent-automation/scripts/start-cyber-models.sh \
   scripts/backup-r2.sh \
   scripts/restore-r2.sh \
@@ -89,5 +98,49 @@ grep -q 'INCLUDE_MODELS" = "1"' scripts/backup-r2.sh || fail "backup-r2.sh must 
 grep -qF 'https://github.com/pbakaus/impeccable' docs/IMPECCABLE-SKILL.md || fail "missing Impeccable GitHub link"
 grep -qF 'npx impeccable install' docs/IMPECCABLE-SKILL.md || fail "missing Impeccable install command"
 grep -qF 'docs/IMPECCABLE-SKILL.md' README.md || fail "README must link docs/IMPECCABLE-SKILL.md"
+
+# 12. Stack Console stays static, offline and honest.
+grep -qF 'dashboard/README.md' README.md || fail "README must link dashboard/README.md"
+grep -qF 'dashboard' scripts/stack-status.sh || fail "scripts/stack-status.sh must write into dashboard/"
+if grep -nE 'https?://(fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg\.com|jsdelivr)' dashboard/index.html dashboard/assets/app.css dashboard/assets/app.js ; then
+  fail "dashboard must not pull external fonts or scripts"
+fi
+# Endpoint ports must match between the console and the status script.
+for port in 11434 8081 8080 5678; do
+  grep -qF ":$port" dashboard/assets/app.js || fail "app.js missing endpoint port $port"
+  grep -qF ":$port" scripts/stack-status.sh || fail "stack-status.sh missing endpoint port $port"
+done
+# Never ship a green lamp as a static default.
+grep -q 'data-state="unknown"' dashboard/index.html || fail "lamps must start unknown, never green"
+
+# 13. Tanzir AI Studio stays local-only, offline and attributable.
+for f in \
+  desktop/app.py \
+  desktop/studio/server.py \
+  desktop/studio/hf.py \
+  desktop/studio/machine.py \
+  desktop/studio/catalog.py \
+  desktop/ui/index.html \
+  desktop/ui/assets/app.css \
+  desktop/ui/assets/studio.css \
+  desktop/ui/assets/studio.js \
+  desktop/assets/studio.ico \
+  desktop/studio.spec \
+  desktop/version_info.txt \
+  desktop/requirements.txt \
+  desktop/README.md
+do
+  [ -f "$f" ] || fail "missing required file: $f"
+done
+grep -qF 'desktop/README.md' README.md || fail "README must link desktop/README.md"
+grep -qF 'Tanzir Ahmed' desktop/studio/__init__.py || fail "desktop app must name its publisher"
+grep -qF '127.0.0.1' desktop/studio/server.py || fail "desktop server must bind loopback"
+grep -qF 'X-Studio-Token' desktop/studio/server.py || fail "desktop API must stay token-guarded"
+if grep -nE 'https?://(fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg\.com|jsdelivr)' desktop/ui/index.html desktop/ui/assets/app.css desktop/ui/assets/studio.css desktop/ui/assets/studio.js ; then
+  fail "desktop UI must not pull external fonts or scripts"
+fi
+if grep -rn 'unslothai' --include='*.md' --include='*.py' --include='*.js' --include='*.html' --include='*.css' --include='*.json' --include='*.spec' --include='*.txt' desktop README.md CHANGELOG.md ; then
+  fail "do not store the unslothai repository URL in this project"
+fi
 
 echo "All documentation checks passed."

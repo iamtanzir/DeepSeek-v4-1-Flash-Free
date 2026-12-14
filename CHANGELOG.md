@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.0] - 2026-12-14
+
+### Added
+- `dashboard/`: static **Stack Console** — one page for the cloud tier, local tier, runtimes and offline agents. No build step, no CDN, self-hosted fonts, no telemetry.
+- Live endpoint probes for Ollama `:11434`, HIDra `:8081`, LOREA `:8080`, n8n `:5678`, with honest `Not checked` / `Blocked by CORS` / `Timeout` states.
+- Hardware-fit table for all eight `router-config.json` profiles: selecting a chip marks each model Fits / SSD path / Distributed / Experimental / Too large.
+- `scripts/stack-status.sh`: probes the four ports with curl and writes `dashboard/stack.json` so the console can show real status when the browser is blocked by CORS.
+- `PRODUCT.md` and `DESIGN.md` (Impeccable workflow): product truth, and the "Chrome Aurora" design system — smoked glass over a drifting light field, with normative tokens and measured contrast ratios.
+- `scripts/verify-docs.sh` guards the console: required files, no external fonts/CDN, ports in sync with the status script, lamps start `unknown`.
+- `desktop/`: **Tanzir AI Studio**, a Windows desktop app (WebView2 window + loopback server, publisher Tanzir Ahmed): machine facts, resident-fit verdict, installed-Ollama list, endpoint probes, repository inspection before download, and resumable weight downloads with progress, speed and cancel. Token-guarded API, `127.0.0.1` only, PyInstaller build (`studio.spec`) with generated icon and version resource.
+
+### Notes
+- Design verified at 390 px, 820 px, 1000 px and 1366 px; `impeccable detect` reports no warnings; `prefers-reduced-motion` supported.
+- The console never renders a green lamp without a probe or a `stack.json` measurement.
+- The visual direction was requested by the owner; no code, assets or copy from the reference product was used, and its address is not stored here.
+- The studio was verified at 390, 980 and 1366 px; the packaged exe launches, serves the UI and returns 403 on the API without its token.
+
 ## [1.1.3] - 2026-11-30
 
 ### Added

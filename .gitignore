@@ -24,3 +24,8 @@ rclone.conf
 Thumbs.db
 *.log
 __pycache__/
+
+# desktop build output (Tanzir AI Studio)
+desktop/build/
+desktop/dist/
+desktop/.venv/

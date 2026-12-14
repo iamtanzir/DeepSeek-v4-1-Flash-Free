@@ -98,6 +98,48 @@ Brain + hands + model server — fully local after first download. AgenticSeek p
 
 ---
 
+## 🖥️ Stack Console (designed dashboard)
+
+One static page that shows the whole stack — cloud tier, local machine, runtimes,
+agents — with the real addresses this repo ships, a hardware-fit table for all eight
+profiles, and the exact commands with copy buttons.
+
+```bash
+python3 -m http.server 4321 --directory dashboard   # open http://127.0.0.1:4321
+bash scripts/stack-status.sh                        # measure the four ports
+```
+
+Status is **probed, never invented**: a lamp only turns green after the endpoint
+answered, and the console shows `Not checked` / `Blocked by CORS` honestly when the
+browser cannot reach a port. No build step, no CDN, self-hosted fonts.
+
+The interface is a glass console over a drifting colour field — "Chrome Aurora".
+Every token, the depth rules and the measured contrast ratios are in `DESIGN.md`.
+
+Design system: [`DESIGN.md`](./DESIGN.md) · product truth: [`PRODUCT.md`](./PRODUCT.md) ·
+usage and states: [`dashboard/README.md`](./dashboard/README.md).
+
+---
+
+## 🖥️ Tanzir AI Studio (Windows desktop app)
+
+The same stack as a native desktop app: a WebView2 window around a loopback
+server. It measures this PC, shows which models fit resident, lists what Ollama
+already has, inspects a model repository before downloading, and fetches weights
+with resumable transfers. Publisher: **Tanzir Ahmed**.
+
+```powershell
+cd desktop
+pip install -r requirements.txt
+python app.py                    # window
+python -m PyInstaller studio.spec --noconfirm   # build the .exe
+```
+
+Local-only by design: binds `127.0.0.1`, token-guards every API call, no
+telemetry. Full guide: [`desktop/README.md`](./desktop/README.md).
+
+---
+
 ## 🧪 Offline AI Studio (Mac Only — recommended)
 
 A **Mac Studio with 512 GB or more** runs all listed models on one device:
@@ -414,6 +456,18 @@ DeepSeek-v4-1-Flash-Free/
 ├─ docker-compose.gpu.yml        # NVIDIA GPU reservation
 ├─ .env.example                  # every option, documented
 ├─ install.sh / install.ps1      # thin one-command wrappers
+├─ PRODUCT.md / DESIGN.md        # stack-console product truth + design tokens
+├─ dashboard/                    # static Stack Console (no build step)
+│  ├─ index.html · assets/app.css · assets/app.js
+│  ├─ assets/fonts/              # self-hosted woff2
+│  └─ stack.json                 # written by scripts/stack-status.sh
+├─ desktop/                      # Tanzir AI Studio (Windows desktop app)
+│  ├─ app.py                     # entry point (window / --serve / --browser)
+│  ├─ studio/                    # machine facts, repo inspect, download jobs, server
+│  ├─ ui/                        # window UI (Chrome Aurora tokens)
+│  ├─ assets/studio.ico          # generated icon
+│  ├─ studio.spec                # PyInstaller recipe
+│  └─ README.md                  # run, build, states, security
 ├─ configs/
 │  ├─ opencode.json.example      # OpenCode local
 │  ├─ opencode-cloud.json.example

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#070411" />
+<meta name="description" content="Local console for the DeepSeek V4.1 Flash free stack: endpoints, hardware fit, and the exact commands this repo ships." />
+<title>Stack Console — DeepSeek V4.1 Flash, Free</title>
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+<a class="skip" href="#overview">Skip to the stack overview</a>
+
+<div class="atmos" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="blob b4"></span>
+  <span class="orb orb-1"></span>
+  <span class="orb orb-2"></span>
+  <span class="ring"></span>
+  <span class="grain"></span>
+</div>
+
+<div class="shell">
+
+  <aside class="rail">
+    <a class="brand" href="#overview" aria-label="Stack console, back to overview">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="1.5" y="1.5" width="21" height="21" rx="5" />
+        <path d="M6.5 15.5V9M12 18V6M17.5 15.5v-4" />
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">Stack Console</span>
+        <span class="brand-sub">V4.1 Flash · Free</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Console sections">
+      <a href="#overview" class="nav-link" aria-current="true"><span class="nav-idx">01</span>Overview</a>
+      <a href="#endpoints" class="nav-link"><span class="nav-idx">02</span>Endpoints</a>
+      <a href="#models" class="nav-link"><span class="nav-idx">03</span><span class="nav-full">Hardware &amp; models</span><span class="nav-short">Hardware</span></a>
+      <a href="#commands" class="nav-link"><span class="nav-idx">04</span>Commands</a>
+    </nav>
+
+    <div class="rail-foot">
+      <p class="rail-note">Status is probed, never invented. Nothing leaves this machine.</p>
+      <p class="rail-meta"><span id="clock" class="mono">--:--</span> · local</p>
+    </div>
+  </aside>
+
+  <main>
+
+    <header class="masthead">
+      <div class="masthead-head">
+        <h1>DeepSeek V4.1 Flash<br /><span class="h1-soft">free stack, one console.</span></h1>
+        <p class="standfirst">
+          The cloud tier, the local machine, and the offline agents — with the addresses
+          this repository actually ships. Read-only by design: it cannot start a model for you.
+        </p>
+      </div>
+
+      <div class="strip" role="group" aria-label="Endpoint lamps">
+        <div class="lamp" data-lamp="ollama">
+          <span class="dot" data-state="unknown"></span>
+          <span class="lamp-name">Ollama</span>
+          <span class="lamp-port mono">11434</span>
+        </div>
+        <div class="lamp" data-lamp="hidra">
+          <span class="dot" data-state="unknown"></span>
+          <span class="lamp-name">HIDra</span>
+          <span class="lamp-port mono">8081</span>
+        </div>
+        <div class="lamp" data-lamp="lorea">
+          <span class="dot" data-state="unknown"></span>
+          <span class="lamp-name">LOREA</span>
+          <span class="lamp-port mono">8080</span>
+        </div>
+        <div class="lamp" data-lamp="n8n">
+          <span class="dot" data-state="unknown"></span>
+          <span class="lamp-name">n8n</span>
+          <span class="lamp-port mono">5678</span>
+        </div>
+      </div>
+    </header>
+
+    <noscript>
+      <p class="noscript">
+        This console probes endpoints and computes hardware fit in the browser, so both need
+        JavaScript. Every command and address on this page is still correct without it; for
+        status, run <code class="mono">bash scripts/stack-status.sh</code> in a terminal.
+      </p>
+    </noscript>
+
+    <section id="overview" class="section" aria-labelledby="overview-label">
+      <div class="section-head">
+        <h2 id="overview-label" class="label">The path a request takes</h2>
+        <p class="section-note">Four layers. Nothing is added on top of them.</p>
+      </div>
+
+      <ol class="chain" aria-label="Request path through the stack">
+        <li class="node">
+          <span class="node-idx mono">01</span>
+          <h3 class="node-title">Cloud tier</h3>
+          <p class="node-body">Oracle Always Free, 24 GB. One model at a time.</p>
+          <p class="node-meta mono">API fallback · tunnel closed</p>
+        </li>
+        <li class="node">
+          <span class="node-idx mono">02</span>
+          <h3 class="node-title">Local tier</h3>
+          <p class="node-body">Mac Studio or NVIDIA box. 12–512 GB unified memory.</p>
+          <p class="node-meta mono">your hardware · this machine</p>
+        </li>
+        <li class="node">
+          <span class="node-idx mono">03</span>
+          <h3 class="node-title">Runtime</h3>
+          <p class="node-body">Ollama, llama.cpp and MLX answer on fixed ports.</p>
+          <p class="node-meta mono">11434 · 8081 · 8080</p>
+        </li>
+        <li class="node">
+          <span class="node-idx mono">04</span>
+          <h3 class="node-title">Agents</h3>
+          <p class="node-body">AgenticSeek, n8n and Nod plan and act offline.</p>
+          <p class="node-meta mono">5678 · 64K context</p>
+        </li>
+      </ol>
+
+      <div class="verdict">
+        <p class="label-inline">Next action</p>
+        <p id="next-action" class="verdict-text" aria-live="polite">Select a hardware profile below to see what fits.</p>
+        <a class="text-link" href="#models">Choose profile</a>
+      </div>
+    </section>
+
+    <section id="endpoints" class="section" aria-labelledby="endpoints-label">
+      <div class="section-head">
+        <h2 id="endpoints-label" class="label">Endpoints</h2>
+        <p class="section-note">Localhost only. A browser check can be blocked by CORS — the terminal line is the fallback.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <caption class="sr-only">Local model and workflow endpoints with live state</caption>
+          <thead>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Address</th>
+              <th scope="col">Speaks</th>
+              <th scope="col">State</th>
+              <th scope="col"><span class="sr-only">Action</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-endpoint="ollama">
+              <th scope="row">Ollama</th>
+              <td class="mono" data-label="Address">127.0.0.1:11434</td>
+              <td data-label="Speaks">Ollama API</td>
+              <td data-label="State"><span class="state" data-state="unknown"><span class="dot" aria-hidden="true"></span>Not checked</span></td>
+              <td class="cell-action"><button class="btn btn-ghost" type="button" data-probe="ollama">Probe</button></td>
+            </tr>
+            <tr data-endpoint="hidra">
+              <th scope="row">HIDra</th>
+              <td class="mono" data-label="Address">127.0.0.1:8081</td>
+              <td data-label="Speaks">OpenAI-compatible</td>
+              <td data-label="State"><span class="state" data-state="unknown"><span class="dot" aria-hidden="true"></span>Not checked</span></td>
+              <td class="cell-action"><button class="btn btn-ghost" type="button" data-probe="hidra">Probe</button></td>
+            </tr>
+            <tr data-endpoint="lorea">
+              <th scope="row">LOREA</th>
+              <td class="mono" data-label="Address">127.0.0.1:8080</td>
+              <td data-label="Speaks">OpenAI-compatible</td>
+              <td data-label="State"><span class="state" data-state="unknown"><span class="dot" aria-hidden="true"></span>Not checked</span></td>
+              <td class="cell-action"><button class="btn btn-ghost" type="button" data-probe="lorea">Probe</button></td>
+            </tr>
+            <tr data-endpoint="n8n">
+              <th scope="row">n8n</th>
+              <td class="mono" data-label="Address">127.0.0.1:5678</td>
+              <td data-label="Speaks">HTTP · healthz</td>
+              <td data-label="State"><span class="state" data-state="unknown"><span class="dot" aria-hidden="true"></span>Not checked</span></td>
+              <td class="cell-action"><button class="btn btn-ghost" type="button" data-probe="n8n">Probe</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="probe-bar">
+        <button class="btn btn-solid" type="button" id="probe-all">Probe all four</button>
+        <p class="probe-note" id="probe-note" role="status" aria-live="polite">
+          Nothing measured yet. A green lamp means a response arrived just now.
+        </p>
+      </div>
+    </section>
+
+    <section id="models" class="section" aria-labelledby="models-label">
+      <div class="section-head">
+        <h2 id="models-label" class="label">Hardware &amp; models</h2>
+        <p class="section-note">Pick the machine you are on. Fit is computed from the RAM thresholds in <code class="mono">docs/FINAL-HARDWARE-MODEL-LIST.md</code>.</p>
+      </div>
+
+      <div class="chips" role="group" aria-label="Hardware profile">
+        <button class="chip" type="button" data-tier="mac-12gb">Mac 12 GB</button>
+        <button class="chip" type="button" data-tier="mac-32gb">Mac 32 GB</button>
+        <button class="chip" type="button" data-tier="mac-256gb">Studio 256 GB</button>
+        <button class="chip" type="button" data-tier="mac-512gb">Studio 512 GB</button>
+        <button class="chip" type="button" data-tier="mac-cluster-3">3-Mac cluster</button>
+        <button class="chip" type="button" data-tier="infer-ssd">SSD offload</button>
+        <button class="chip" type="button" data-tier="nvidia-24gb">NVIDIA 24 GB</button>
+        <button class="chip" type="button" data-tier="oracle-24gb">Oracle 24 GB</button>
+      </div>
+
+      <div class="tier-bar">
+        <p class="tier-line" id="tier-line">
+          <span class="tier-name" id="tier-name">No profile selected</span>
+          <span class="tier-sep" aria-hidden="true">/</span>
+          <span class="tier-load" id="tier-load">Choose a machine to filter this table.</span>
+        </p>
+        <label class="switch">
+          <input type="checkbox" id="fit-only" />
+          <span>Only what fits</span>
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table table-models">
+          <caption class="sr-only">Models available in this stack, their memory floor and whether the selected hardware can run them</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Shape</th>
+              <th scope="col" class="num">Memory floor</th>
+              <th scope="col">Runtime</th>
+              <th scope="col">Fit</th>
+            </tr>
+          </thead>
+          <tbody id="model-rows"></tbody>
+        </table>
+      </div>
+
+      <p class="fineprint">
+        Memory floors are resident-size estimates from this repo's own docs, not benchmarks.
+        Flagship: 512 GB resident, 288 GB with full weights, or 128–145 GB on the Engram SSD-offload path.
+        <code class="mono">muse-spark-open:816b</code> is listed as experimental — no verified local figure exists here.
+      </p>
+    </section>
+
+    <section id="commands" class="section" aria-labelledby="commands-label">
+      <div class="section-head">
+        <h2 id="commands-label" class="label">Commands</h2>
+        <p class="section-note">Copied from the scripts in this repository. Run them from the repo root.</p>
+      </div>
+
+      <ul class="cmds" id="cmd-list"></ul>
+    </section>
+
+    <footer class="foot">
+      <p class="foot-warn">
+        HIDra and LOREA are cyber-tuned. Use them only on systems you own or have written
+        permission to test — authorized red-team, CTF, and lab work.
+      </p>
+      <p class="foot-meta">
+        DeepSeek V4.1 Flash — Free Stack · MIT · status comes from your machine, never a server.
+        <span class="mono">scripts/verify-docs.sh</span> guards the claims in this file.
+      </p>
+    </footer>
+
+  </main>
+</div>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
