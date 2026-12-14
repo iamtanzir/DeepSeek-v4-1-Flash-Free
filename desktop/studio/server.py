@@ -359,7 +359,8 @@ class StudioHandler(BaseHTTPRequestHandler):
             return
 
         chat = self.server.chats.append(chat["id"], "user", text)
-        skills = self.server.skills.for_prompt(settings["model"])
+        use_skills = data.get("use_skills") is not False
+        skills = self.server.skills.for_prompt(settings["model"]) if use_skills else []
         messages = build_messages(chat, skills, settings, text)
         try:
             reply = chat_completion(settings["base_url"], settings["api_key"], settings["model"], messages)
@@ -384,6 +385,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 "learned": learned,
                 "applied": [{"id": s["id"], "text": s["text"]} for s in skills],
                 "skills": self.server.skills.list(),
+                "chats": self.server.chats.list(),
             }
         )
 

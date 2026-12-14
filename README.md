@@ -142,6 +142,27 @@ telemetry. Full guide: [`desktop/README.md`](./desktop/README.md).
 
 ---
 
+## 🌐 Landing page & download button
+
+`site/` is a static page (Chrome Aurora style, self-hosted fonts) with one
+**Download for Windows** button. The button serves
+`site/downloads/Tanzir-AI-Studio.exe` as an attachment; if the file is not in the
+deployment yet, the page says so instead of pretending.
+
+```powershell
+powershell -File scripts/build-site.ps1   # copies the built .exe into site/downloads
+npx wrangler deploy                       # Cloudflare Workers static assets
+# or: npx wrangler pages deploy site      # Cloudflare Pages
+```
+
+`wrangler.jsonc` points at `site/`. The .exe (12 MB) is not committed; it is
+built from `desktop/studio.spec` and copied by the script. Only the landing page
+and the download can live on Cloudflare: the desktop app itself runs on Windows,
+and the models stay on the user's PC. The .exe is unsigned, so SmartScreen may
+warn until it gets a code-signing certificate.
+
+---
+
 ## 🧪 Offline AI Studio (Mac Only — recommended)
 
 A **Mac Studio with 512 GB or more** runs all listed models on one device:
@@ -476,11 +497,19 @@ DeepSeek-v4-1-Flash-Free/
 │  └─ stack.json                 # written by scripts/stack-status.sh
 ├─ desktop/                      # Tanzir AI Studio (Windows desktop app)
 │  ├─ app.py                     # entry point (window / --serve / --browser)
-│  ├─ studio/                    # machine facts, repo inspect, download jobs, server
+│  ├─ studio/                    # machine facts, repo inspect, download jobs, skills, chat, server
 │  ├─ ui/                        # window UI (Chrome Aurora tokens)
+│  ├─ tests/                     # offline unit tests (stub model server)
 │  ├─ assets/studio.ico          # generated icon
 │  ├─ studio.spec                # PyInstaller recipe
 │  └─ README.md                  # run, build, states, security
+├─ site/                         # landing page + download button (static)
+│  ├─ index.html · assets/site.css · assets/site.js
+│  ├─ assets/fonts/              # self-hosted woff2
+│  ├─ downloads/                 # Tanzir-AI-Studio.exe at deploy time (git-ignored)
+│  └─ _headers                   # attachment headers for the .exe
+├─ wrangler.jsonc                # Cloudflare Workers static-assets config for site/
+├─ scripts/build-site.ps1        # copies the built .exe into site/downloads
 ├─ configs/
 │  ├─ opencode.json.example      # OpenCode local
 │  ├─ opencode-cloud.json.example

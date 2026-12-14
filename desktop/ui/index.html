@@ -110,11 +110,23 @@
           <span class="field-hint">/v1</span>
         </div>
         <div class="field" style="flex: 0 1 230px;">
-          <input id="chat-model" type="text" aria-label="Model name" spellcheck="false" placeholder="model name" />
+          <input id="chat-model" type="text" aria-label="Model name" spellcheck="false" placeholder="model name" list="model-names" />
+          <datalist id="model-names"></datalist>
         </div>
         <button class="btn btn-ghost" type="button" id="save-settings">Connect</button>
         <button class="btn btn-ghost" type="button" id="new-chat">New chat</button>
       </div>
+
+      <div class="chat-tools">
+        <label class="switch">
+          <input type="checkbox" id="use-skills" checked />
+          <span>Use skills</span>
+        </label>
+        <p class="probe-note" id="skills-applied" role="status" aria-live="polite"></p>
+        <button class="btn btn-ghost btn-small" type="button" id="toggle-recents" aria-expanded="true" aria-controls="chat-list">Recent chats</button>
+      </div>
+
+      <div class="recents" id="chat-list" aria-label="Recent chats"></div>
 
       <div class="chat-log" id="chat-log" aria-live="polite"></div>
 

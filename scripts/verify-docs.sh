@@ -138,7 +138,13 @@ for f in \
   desktop/studio.spec \
   desktop/version_info.txt \
   desktop/requirements.txt \
-  desktop/README.md
+  desktop/README.md \
+  site/index.html \
+  site/assets/site.css \
+  site/assets/site.js \
+  site/_headers \
+  wrangler.jsonc \
+  scripts/build-site.ps1
 do
   [ -f "$f" ] || fail "missing required file: $f"
 done
@@ -150,10 +156,13 @@ grep -qF 'Skills this user taught you' desktop/studio/skills.py || fail "learned
 if grep -qE '^(import|from) (requests|httpx|aiohttp)' desktop/studio/*.py ; then
   fail "desktop backend must stay on the standard library for HTTP"
 fi
-if grep -nE 'https?://(fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg\.com|jsdelivr)' desktop/ui/index.html desktop/ui/assets/app.css desktop/ui/assets/studio.css desktop/ui/assets/studio.js ; then
-  fail "desktop UI must not pull external fonts or scripts"
+# The landing page download button must point at the file the build script copies.
+grep -qF 'downloads/Tanzir-AI-Studio.exe' site/index.html || fail "landing page download href missing"
+grep -qF 'site\downloads\Tanzir-AI-Studio.exe' scripts/build-site.ps1 || fail "build-site.ps1 must copy the exe to site/downloads"
+if grep -nE 'https?://(fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg\.com|jsdelivr)' site/index.html site/assets/site.css site/assets/site.js ; then
+  fail "landing page must not pull external fonts or scripts"
 fi
-if grep -rn 'unslothai' --include='*.md' --include='*.py' --include='*.js' --include='*.html' --include='*.css' --include='*.json' --include='*.spec' --include='*.txt' desktop README.md CHANGELOG.md ; then
+if grep -rn 'unslothai' --include='*.md' --include='*.py' --include='*.js' --include='*.html' --include='*.css' --include='*.json' --include='*.jsonc' --include='*.spec' --include='*.txt' --include='*.ps1' desktop site README.md CHANGELOG.md ; then
   fail "do not store the unslothai repository URL in this project"
 fi
 

@@ -670,7 +670,22 @@ async function loadStatus() {
     } else {
       renderChat();
     }
+    renderRecents();
     renderSkills();
+    updateSkillsApplied();
+
+    const names = $("#model-names");
+    if (names) {
+      names.textContent = "";
+      const seen = new Set();
+      for (const item of state.machine.ollama || []) {
+        if (!item.name || seen.has(item.name)) continue;
+        seen.add(item.name);
+        const option = document.createElement("option");
+        option.value = item.name;
+        names.append(option);
+      }
+    }
 
     const version = $("#app-version");
     if (version) version.textContent = `${data.app.name} v${data.app.version} · ${data.app.license}`;
@@ -779,9 +794,81 @@ async function openChat(chatId) {
     const data = await api(`/api/chat?id=${encodeURIComponent(chatId)}`);
     state.chat = data.chat;
     renderChat();
+    renderRecents();
   } catch (error) {
     toast(error.message, "bad");
   }
+}
+
+function renderRecents() {
+  const box = $("#chat-list");
+  if (!box) return;
+  box.textContent = "";
+  const items = state.chats.slice(0, 8);
+  if (!items.length) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = $("#toggle-recents")?.getAttribute("aria-expanded") === "false";
+  for (const chat of items) {
+    const row = document.createElement("div");
+    row.className = "recent";
+    if (state.chat && chat.id === state.chat.id) row.setAttribute("aria-current", "true");
+
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "recent-open";
+    open.title = chat.title;
+    const title = document.createElement("span");
+    title.className = "recent-title";
+    title.textContent = chat.title;
+    const meta = document.createElement("span");
+    meta.className = "recent-meta";
+    const when = chat.updated ? new Date(chat.updated * 1000).toLocaleDateString() : "";
+    meta.textContent = `${chat.messages} msg${chat.messages === 1 ? "" : "s"}${when ? " · " + when : ""}`;
+    open.append(title, meta);
+    open.addEventListener("click", () => openChat(chat.id));
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "recent-del";
+    del.textContent = "Delete";
+    del.setAttribute("aria-label", `Delete chat “${chat.title}”`);
+    del.addEventListener("click", () => deleteChat(chat.id));
+
+    row.append(open, del);
+    box.append(row);
+  }
+}
+
+async function deleteChat(chatId) {
+  if (!window.confirm("Delete this chat from this PC? The skills it taught stay in Skills.")) return;
+  try {
+    await api("/api/chat/delete", { method: "POST", body: { chat_id: chatId } });
+    state.chats = state.chats.filter((c) => c.id !== chatId);
+    if (state.chat && state.chat.id === chatId) {
+      state.chat = null;
+      if (state.chats.length) openChat(state.chats[0].id);
+      else renderChat();
+    }
+    renderRecents();
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+function updateSkillsApplied() {
+  const el = $("#skills-applied");
+  if (!el) return;
+  if ($("#use-skills") && !$("#use-skills").checked) {
+    el.textContent = "Skills are off for the next message.";
+    return;
+  }
+  const model = activeModel();
+  const count = state.skills.filter((s) => s.scope === "global" || s.scope === model).length;
+  el.textContent = count
+    ? `${count} skill${count === 1 ? "" : "s"} will be added to the next message.`
+    : "No skills apply yet; teach one in a message.";
 }
 
 async function sendChat(text) {
@@ -803,8 +890,12 @@ async function sendChat(text) {
   renderChat();
 
   try {
-    const data = await api("/api/chat", { method: "POST", body: { chat_id: chat.id, text: clean } });
+    const data = await api("/api/chat", { method: "POST", body: { chat_id: chat.id, text: clean, use_skills: $("#use-skills") ? $("#use-skills").checked : true } });
     state.chat = data.chat;
+    if (data.chats) {
+      state.chats = data.chats;
+      renderRecents();
+    }
     renderChat();
     if (data.skills) {
       state.skills = data.skills;
@@ -933,6 +1024,7 @@ async function keepSkill(text, source = "user") {
     state.skills = data.skills;
     state.proposals = state.proposals.filter((p) => p !== text);
     renderSkills();
+    updateSkillsApplied();
     const input = $("#skill-input");
     if (input) input.value = "";
     toast("Skill kept. It will shape later answers.", "good");
@@ -1079,12 +1171,24 @@ function init() {
 
   $("#save-settings")?.addEventListener("click", saveSettings);
 
+  $("#use-skills")?.addEventListener("change", updateSkillsApplied);
+  $("#chat-model")?.addEventListener("input", updateSkillsApplied);
+
+  $("#toggle-recents")?.addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    const open = button.getAttribute("aria-expanded") !== "false";
+    button.setAttribute("aria-expanded", String(!open));
+    const list = $("#chat-list");
+    if (list) list.hidden = open;
+  });
+
   $("#new-chat")?.addEventListener("click", async () => {
     try {
       const data = await api("/api/chats", { method: "POST", body: {} });
       state.chat = data.chat;
       state.chats = [data.chat, ...state.chats];
       renderChat();
+      renderRecents();
       setChatStatus("New chat started.");
     } catch (error) {
       toast(error.message, "bad");
