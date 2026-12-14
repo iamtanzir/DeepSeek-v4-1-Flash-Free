@@ -163,6 +163,9 @@ fi
 # The landing page download button must point at the file the build script copies.
 grep -qF 'downloads/Tanzir-AI-Studio.exe' site/index.html || fail "landing page download href missing"
 grep -qF 'rel="icon"' site/index.html || fail "landing page must declare its icon"
+if [ -f site/downloads/SHA256SUMS.txt ]; then
+  grep -qE '^[0-9A-F]{64}  Tanzir-AI-Studio\.exe$' site/downloads/SHA256SUMS.txt || fail "SHA256SUMS.txt must hold the exe hash"
+fi
 grep -qF 'https://www.supportkori.com/tanzirahmed' site/index.html || fail "landing page must link developer support"
 if grep -qF 'github.com/iamtanzir/DeepSeek-v4-1-Flash-Free' site/index.html ; then
   fail "landing page must not repeat the repository URL"

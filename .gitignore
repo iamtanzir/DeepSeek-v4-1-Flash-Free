@@ -1,4 +1,4 @@
-# Ollama models (can be hundreds of GB)
+﻿# Ollama models (can be hundreds of GB)
 ollama-models/
 # Open WebUI data
 open-webui/
@@ -32,4 +32,3 @@ desktop/.venv/
 
 # landing page payload (built from desktop/dist, deployed separately)
 site/downloads/*.exe
-site/downloads/SHA256SUMS.txt
