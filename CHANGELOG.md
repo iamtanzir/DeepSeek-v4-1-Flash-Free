@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.1] - 2026-12-14
+
+### Fixed
+- Re-verified model figures against the official Unsloth model guides: DeepSeek-V4.1-Flash-1017 UD-Q4_K_XL is 500.7 GB (Q8 lossless 508.4 GB) and runs on 128 GB+ RAM (64 GB slower) with Engram SSD offload; the old 414 GB / 448 GB figures were stale.
+- Muse Spark Open 816B is a Meta model (816B total / 42.7B active, 1M context, multimodal input), not an "Apple reference model"; the Apple MLX link stays attached only to the 36.73 tok/s 4× M5 Ultra benchmark.
+- Muse Spark memory now follows the official table: 2-bit 250–316 GB fits 256 GB, 4-bit 512 GB, 8-bit 870–950 GB (was "512 GB+ only" / "not verified").
+- Stack Console fit logic: a partial `special` map no longer forces "Too large" on every other profile (Muse showed Too large even on 512 GB).
+
+### Added
+- `docs/FREE-LLM-ROUTER.md`: optional third-party Free-LLM Router (local `http://localhost:4000/v1`, model `auto`) with install commands for Windows, macOS/Linux, npm and Docker, OpenCode/Open WebUI wiring, and honest limits.
+- `scripts/verify-docs.sh` guards the router doc (install command, endpoint, "third-party" wording).
+
 ## [1.2.0] - 2026-12-14
 
 ### Added

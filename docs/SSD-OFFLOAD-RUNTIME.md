@@ -5,7 +5,7 @@ Reviewed 27 Nov 2026. Product/engine names are recorded for reference only; no e
 ## Why this matters
 
 The normal path in this repo needs 288 GB+ combined RAM/VRAM for DeepSeek-V4.1-Flash
-IQ1_M (~259 GB) and 448 GB+ for Q4 (~414 GB). An SSD-offload engine takes a
+IQ1_M (~259 GB) and ~512 GB for Q4 (500.7 GB). An SSD-offload engine takes a
 different approach: it keeps only active expert weights in memory and streams the
 rest from NVMe storage. This makes 800B-class models possible on much smaller
 memory, at lower speed.

@@ -1,4 +1,4 @@
-# Unified Offline Stack — offline-ai-studio + AgenticSeek + n8n + Nod
+﻿# Unified Offline Stack — offline-ai-studio + AgenticSeek + n8n + Nod
 
 Three local layers, one goal: **no cloud API, no subscription, fully offline after first download.**
 
@@ -85,7 +85,7 @@ HIDRA_GGUF=... LOREA_MODEL=... \
 1. Nod requires a **tool-capable model** and **64K context** (`OLLAMA_CONTEXT_LENGTH=65536`); context 4K/8K breaks agent steps.
 2. AgenticSeek in Docker: use `http://host.docker.internal:11434`, not `127.0.0.1`. In `config.ini`, no inline `#` comments.
 3. HIDra/LOREA are outside Ollama: llama.cpp `:8081`, MLX `:8080`, OpenAI-compatible `/v1`.
-4. DeepSeek V4.1 Flash has two memory paths: legacy community IQ1_M ~288 GB resident; newer Unsloth 1017 Engram GGUF keeps n-gram table on SSD → 1-bit ~128–145 GB RAM, 3-bit ~256–290 GB (https://docs.unsloth.ai/models/deepseek-v4.1-flash). 256 GB cannot run the 288 GB legacy build; it can run Engram offload.
+4. DeepSeek V4.1 Flash has two memory paths: legacy community IQ1_M ~288 GB resident; newer Unsloth 1017 Engram GGUF keeps n-gram table on SSD → 1-bit ~128 GB+ RAM (64 GB slower), 3-bit more (https://docs.unsloth.ai/models/deepseek-v4.1-flash). 256 GB cannot run the 288 GB legacy build; it can run Engram offload.
 5. Nod is single-owner and scheduled tasks stop when the computer sleeps; use always-on Mac mini/server for 24/7.
 6. Tool calling varies by model; confirm Ollama model details before wiring Nod/AgenticSeek.
 

@@ -65,7 +65,8 @@ Final feedback in user's language (Bangla/English). Include: chosen answer + rea
 ## Setup (32GB+ Mac for 30B models / 512GB+ for flagship)
 
 **Important:** DeepSeek-V4.1-Flash (552B) needs **288 GB+ RAM/VRAM**
-(IQ1_M ~259 GB) and Muse Spark Open (816B) needs **512 GB+**. A 128 GB or
+(IQ1_M ~259 GB) and Muse Spark Open (816B) needs **512 GB+** for 4-bit
+(**2-bit UD-IQ2_XXS fits 256 GB**). A 128 GB or
 256 GB Mac can run the 30B-class models below, but **cannot** run the flagship.
 For the flagship use a 512 GB+ Mac Studio, the SSD-offload runtime, or API mode.
 **Do not use `ollama pull deepseek-v4.1-flash`** — Ollama only ships `:cloud` tags.
@@ -149,7 +150,11 @@ An image always routes to `qwen2.5-vl:7b` first. Model names are defined in
 `router-config.json` and can be edited without changing code.
 
 ## Hardware
-- **Mac Studio 512GB+** — includes flagship V4.1-Flash (288 GB+) and Muse 816B (512 GB+); 30B models ≈ 80-100 GB resident
+- **Mac Studio 512GB+** — includes flagship V4.1-Flash (288 GB+) and Muse 816B 4-bit (512 GB+; 2-bit fits 256 GB); 30B models ≈ 80-100 GB resident
+
+Optional extra free API capacity: [Free-LLM Router](../docs/FREE-LLM-ROUTER.md)
+(`http://localhost:4000/v1`, model `auto`) can back the council when local
+hardware is short. It is third-party and optional.
 - **Mac Studio 128-256GB** — 30B-class models resident; flagship via SSD-offload or API
 - **NVIDIA 48GB+ VRAM** — same setup (LOREA requires MLX and is not supported)
 - **Oracle 24GB** — cannot run all models at the same time (sequential load / swap)

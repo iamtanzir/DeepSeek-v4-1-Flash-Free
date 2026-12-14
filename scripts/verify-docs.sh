@@ -45,6 +45,7 @@ for f in \
   agent-automation/config.ini.example \
   docs/UNSLOTH-VS-GUAARDVARK.md \
   docs/GUAARDVARK-OPTIONAL.md \
+  docs/FREE-LLM-ROUTER.md \
   docs/IMPECCABLE-SKILL.md \
   PRODUCT.md \
   DESIGN.md \
@@ -98,6 +99,12 @@ grep -q 'INCLUDE_MODELS" = "1"' scripts/backup-r2.sh || fail "backup-r2.sh must 
 grep -qF 'https://github.com/pbakaus/impeccable' docs/IMPECCABLE-SKILL.md || fail "missing Impeccable GitHub link"
 grep -qF 'npx impeccable install' docs/IMPECCABLE-SKILL.md || fail "missing Impeccable install command"
 grep -qF 'docs/IMPECCABLE-SKILL.md' README.md || fail "README must link docs/IMPECCABLE-SKILL.md"
+
+# 11b. Free-LLM Router stays optional, documented and honest.
+grep -qF 'docs/FREE-LLM-ROUTER.md' README.md || fail "README must link docs/FREE-LLM-ROUTER.md"
+grep -qF 'irm https://free-llm.com/install.ps1 | iex' docs/FREE-LLM-ROUTER.md || fail "missing Windows install command"
+grep -qF 'http://localhost:4000/v1' docs/FREE-LLM-ROUTER.md || fail "missing router endpoint"
+grep -qiE 'third-party' docs/FREE-LLM-ROUTER.md || fail "router doc must say it is third-party/optional"
 
 # 12. Stack Console stays static, offline and honest.
 grep -qF 'dashboard/README.md' README.md || fail "README must link dashboard/README.md"

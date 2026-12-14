@@ -9,7 +9,8 @@ There are two different things people mean by "free DeepSeek":
 | **API** | the real V4.1-Flash, remotely | any device | per-token |
 
 The free tier is the one that works for everyone. The flagship model is not a
-24 GB model — its smallest quant is ~259 GB.
+24 GB model — its smallest full-weight quant is ~259 GB (the Engram 1-bit path
+runs on 128 GB+ RAM, 64 GB slower).
 
 ## Free tier — copy-paste
 

@@ -47,7 +47,8 @@ invent a green light.
 
 - Hardware profiles come from `multi-agent/router-config.json` (8 profiles).
 - Model rows are hand-maintained and must stay within the repo's verified
-  claims: flagship 512 GB resident / 288 GB full weights / 128–145 GB Engram
+  claims: flagship UD-Q4_K_XL 500.7 GB (512 GB+), legacy IQ1_M 288 GB resident,
+  128 GB+ RAM on the Engram SSD-offload path (64 GB slower)
   SSD-offload path.
 - No backend. Status arrives from browser probes (subject to CORS) or from an
   optional `stack.json` written by `scripts/stack-status.sh`.

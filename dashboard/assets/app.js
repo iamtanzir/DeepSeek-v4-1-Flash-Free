@@ -43,7 +43,7 @@
       load: "experts streamed from NVMe",
       cap: 16,
       kind: "ssd",
-      next: "Stream experts: 128–145 GB RAM with the Engram n-gram path, not 288 GB of weights.",
+      next: "Stream experts: 128 GB+ RAM (64 GB slower) with the Engram n-gram path, not 288 GB of weights.",
     },
     "nvidia-24gb": {
       name: "NVIDIA 24 GB",
@@ -128,8 +128,8 @@
       id: "deepseek-v4.1-flash",
       shape: "MoE · 763B",
       floor: null,
-      floorText: "128–145 GB · SSD",
-      floorHint: "512 GB resident · 288 GB full weights · 128–145 GB Engram SSD-offload",
+      floorText: "128 GB+ · SSD",
+      floorHint: "512 GB+ for Q4/Q8 (500.7 / 508.4 GB) · 288 GB legacy IQ1_M · 128 GB+ RAM with Engram SSD-offload (64 GB slower)",
       runtime: "Ollama :cloud · API · llama.cpp",
       task: "Flagship general model",
       special: { "infer-ssd": "ssd", "mac-512gb": "fits", "mac-cluster-3": "distributed" },
@@ -137,11 +137,12 @@
     {
       id: "muse-spark-open:816b",
       shape: "MoE · 816B",
-      floor: null,
-      floorText: "not verified here",
-      runtime: "research only",
-      task: "Experimental — listed, not measured",
-      experimental: ["mac-512gb", "infer-ssd"],
+      floor: 256,
+      floorText: "250–316 GB · 2-bit",
+      floorHint: "1-bit 180–212 GB · 2-bit 250–316 GB · 4-bit 512 GB · 8-bit 870–950 GB (official Unsloth guide)",
+      runtime: "MLX · GGUF · llama.cpp",
+      task: "Research / large-model experiments",
+      special: { "infer-ssd": "ssd", "mac-cluster-3": "distributed" },
     },
   ];
 
@@ -223,8 +224,8 @@
     if (model.experimental) {
       return model.experimental.includes(tierId) ? "experimental" : "too-large";
     }
-    if (model.special) {
-      return model.special[tierId] || "too-large";
+    if (model.special && model.special[tierId]) {
+      return model.special[tierId];
     }
     if (!tierId) return "unset";
     const tier = TIERS[tierId];

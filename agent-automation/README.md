@@ -1,4 +1,4 @@
-# AgenticSeek + n8n + Ollama — Offline Agent Automation
+﻿# AgenticSeek + n8n + Ollama — Offline Agent Automation
 
 **AgenticSeek = brain** (autonomous planning, browsing, coding) · **n8n = hands** (triggers, workflows, app glue) · **Ollama = model server**. Fully local after the one-time download. No cloud API, no subscription.
 
@@ -29,7 +29,7 @@ Official sources:
 | 32GB+ | 30B-class resident, one at a time or on-demand | `deepseek-r1:8b`, `deepseek-coder:6.7b`, `qwen2.5-vl:7b`, `qwen3-coder:30b` (Q4) |
 | 128GB | several 30B models resident | 5× 30B ≈ 90–100GB + overhead — tight |
 | 256GB | all 30B + lite resident | flagship needs SSD-offload / API / cluster |
-| 512GB+ | flagship resident | V4.1-Flash IQ1_M (~259GB), Muse 816B (~493GB) |
+| 512GB+ | flagship resident | V4.1-Flash IQ1_M (~259GB), Muse 816B 4-bit (~493GB; 2-bit fits 256GB) |
 
 Dynamic loading / Ollama `OLLAMA_MAX_LOADED_MODELS=1` is recommended on <128GB.
 
@@ -110,7 +110,7 @@ For HIDra/LOREA, use the **OpenAI** credential with their local server URL (`htt
 1. **Nod needs 64K context + tool calls.** Set `OLLAMA_CONTEXT_LENGTH=65536 ollama serve` and pick a tool-capable model. Default 4K/8K context breaks multi-step agents. Nod filters models whose Ollama capability list has no tool support.
 2. **AgenticSeek in Docker cannot use `127.0.0.1` for host Ollama.** Use `http://host.docker.internal:11434`. Host-run CLI uses `127.0.0.1:11434`. `config.ini` has no inline `#` comments.
 3. **HIDra/LOREA are not Ollama models.** Use llama.cpp `:8081` / MLX `:8080` OpenAI-compatible endpoints; connect AgenticSeek/n8n/Nod via those URLs.
-4. **DeepSeek-V4.1-Flash memory has two paths.** Legacy community IQ1_M (~259 GB download) needs ~288 GB resident RAM/VRAM. Newer Unsloth 1017 Engram GGUFs put the 110–203 GB n-gram table on SSD: 1-bit needs ~128–145 GB RAM, 3-bit ~256–290 GB. Official: https://docs.unsloth.ai/models/deepseek-v4.1-flash. A 256 GB Mac still cannot run the 288 GB legacy full-weight build; it can run the Engram SSD-offload build.
+4. **DeepSeek-V4.1-Flash memory has two paths.** Legacy community IQ1_M (~259 GB download) needs ~288 GB resident RAM/VRAM. Newer Unsloth 1017 Engram GGUFs put the 110–203 GB n-gram table on SSD: 1-bit runs on 128 GB+ RAM (64 GB slower), 3-bit needs more. Official: https://docs.unsloth.ai/models/deepseek-v4.1-flash. A 256 GB Mac still cannot run the 288 GB legacy full-weight build; it can run the Engram SSD-offload build.
 5. **Nod is single-owner and stops when the machine sleeps.** For 24/7 scheduled tasks use an always-on Mac mini / server; closing the window leaves it on, sleep stops it.
 6. **Not every Ollama model supports tools.** Verify `ollama list` / model details; tool-less models only chat, they cannot drive Nod or agentic workflows.
 

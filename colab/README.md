@@ -7,7 +7,7 @@
 > - Free T4 has 16 GB VRAM
 
 **DeepSeek-V4.1-Flash is a 552B-parameter model.** Its smallest quantised build
-is ~259 GB (IQ1_M) and the normal Q4 build is ~414 GB. A 16 GB T4 cannot load
+is ~259 GB (IQ1_M) and the normal Q4 build is ~501 GB. A 16 GB T4 cannot load
 it. Anyone who tells you otherwise is wrong.
 
 So this notebook runs **`deepseek-r1:8b`** — a real DeepSeek model that fits.

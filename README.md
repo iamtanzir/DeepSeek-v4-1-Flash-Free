@@ -49,8 +49,8 @@ weights, 8B active per token). It is not a 24 GB model.
 | Model | Download | Min RAM/VRAM | Notes |
 |---|---|---|---|
 | DeepSeek-V4.1-Flash `UD-IQ1_M` | ~259 GB | 288 GB | community 552B build |
-| DeepSeek-V4.1-Flash `UD-Q4_K_XL` | ~414 GB | 448 GB | Unsloth GGUF |
-| **Muse Spark Open 816B · UD-Q4_K_XL** | **~493 GB** | **512 GB+ single, or 2× M5 Ultra (512 GB each)** | Apple reference model (816B total / 42B active); Apple's speed benchmark used 4× M5 Ultra → 36.73 tok/s. Source: https://machinelearning.apple.com/research/mlx-distributed-inference |
+| DeepSeek-V4.1-Flash `UD-Q4_K_XL` | ~501 GB | ~512 GB+ | Unsloth GGUF (official docs: Q4 500.7 GB, Q8 lossless 508.4 GB) |
+| **Muse Spark Open 816B · UD-Q4_K_XL** | **~493 GB** | **512 GB+ single, or 2× M5 Ultra (512 GB each)** | Meta model (816B total / 42B active); 2-bit UD-IQ2_XXS fits 256 GB, 4-bit 512 GB, 8-bit 900 GB. Apple's speed benchmark used 4× M5 Ultra → 36.73 tok/s. Source: https://machinelearning.apple.com/research/mlx-distributed-inference |
 | `MXFP4` | ~708 GB | 768 GB | highest precision |
 
 > 💡 A low-memory SSD-offload runtime can run 763B/816B models with 16–24 GB
@@ -90,7 +90,7 @@ All models run in parallel, best answer is picked, final feedback goes to the ma
 
 Brain + hands + model server — fully local after first download. AgenticSeek plans/browses/codes, n8n triggers and connects workflows, Ollama serves models. Full corrected guide: [`agent-automation/README.md`](./agent-automation/README.md). Optional Nod (n8n Labs research preview) + full unified architecture: [`UNIFIED-OFFLINE-STACK.md`](./agent-automation/UNIFIED-OFFLINE-STACK.md).
 
-> Verified pitfalls: `OLLAMA_CONTEXT_LENGTH=65536` + tool-call model required for Nod; AgenticSeek-in-Docker needs `host.docker.internal`; HIDra/LOREA use separate endpoints (`:8081`/`:8080`); DeepSeek 1017 Engram GGUF can use 128–145 GB RAM with n-gram on SSD (legacy full-weight build still needs 288 GB).
+> Verified pitfalls: `OLLAMA_CONTEXT_LENGTH=65536` + tool-call model required for Nod; AgenticSeek-in-Docker needs `host.docker.internal`; HIDra/LOREA use separate endpoints (`:8081`/`:8080`); DeepSeek 1017 Engram GGUF runs on 128 GB+ RAM (64 GB slower) with n-gram on SSD (legacy full-weight build still needs 288 GB).
 
 > **Unsloth or Guaardvark?** Unsloth downloads/runs/trains models; Guaardvark is the all-in-one studio. Decision table: [`docs/UNSLOTH-VS-GUAARDVARK.md`](./docs/UNSLOTH-VS-GUAARDVARK.md). Optional Guaardvark add (no replacement): [`docs/GUAARDVARK-OPTIONAL.md`](./docs/GUAARDVARK-OPTIONAL.md). HIDra/LOREA stay in the authorized red-team / CTF / lab boundary.
 
@@ -146,7 +146,7 @@ A **Mac Studio with 512 GB or more** runs all listed models on one device:
 **DeepSeek-R1 8B & DeepSeek-Coder 6.7B (lite tier)**, Qwen3-Coder-30B, HIDra-30B,
 LOREA-30B (MLX), Qwen2.5-VL 7B, and the Wan 2.2 video model — $0 cloud, fully
 offline. **The 552B/816B flagship models need more:** DeepSeek 4.1 Flash (552B,
-IQ1_M) needs **288 GB+**; Muse Spark Open (816B) needs **512 GB+**. A **256 GB Mac
+IQ1_M) needs **288 GB+**; Muse Spark Open (816B) needs **512 GB+** for 4-bit (**2-bit fits 256 GB**). A **256 GB Mac
 Studio** runs the 30B models and the lite stack, but **not** the flagship. Mac
 only; Oracle and NVIDIA are excluded.
 
@@ -253,7 +253,7 @@ Local mode binds Open WebUI to `127.0.0.1` (this machine only). Set
 
 The default flagship tag is the community IQ1_M build
 `frob/deepseek-v4.1-flash:552b-a8b-1017-ud-iq1_M` (~259 GB). For the official
-Unsloth GGUF at Q4 (~414 GB):
+Unsloth GGUF at Q4 (~501 GB):
 
 ```bash
 ./scripts/setup.sh --mode flagship --local --gpu \
@@ -274,6 +274,17 @@ cp .env.example .env
 Works with any OpenAI-compatible endpoint: Ollama Cloud, DeepSeek API,
 OpenRouter, LiteLLM, vLLM. This is the only way to use the 552B model without
 288 GB of hardware.
+
+### More free API capacity (optional)
+
+[Free-LLM Router](./docs/FREE-LLM-ROUTER.md) is a third-party local router that
+stacks many free provider tiers behind one address
+(`http://localhost:4000/v1`, model `auto`). No account; keys are optional and
+stay on your machine.
+
+```powershell
+irm https://free-llm.com/install.ps1 | iex   # Windows; macOS/Linux: curl -fsSL https://free-llm.com/install.sh | sh
+```
 
 ---
 
@@ -301,7 +312,7 @@ Change ports in `.env` (`WEBUI_PORT`, `OLLAMA_PORT`). Keep `OLLAMA_BIND=127.0.0.
 | Oracle Cloud Always Free | $0 lifetime | Ampere 4 OCPU / 24 GB RAM; runs the 8B model |
 | Ollama + Open WebUI | $0 | open source |
 | Cloudflare Tunnel | $0 | stable public URL, no open ports |
-| Cloudflare R2 | $0 for 10 GB | **cannot** hold the 259–414 GB flagship model |
+| Cloudflare R2 | $0 for 10 GB | **cannot** hold the 259–501 GB flagship model |
 | Flagship local | hardware only | 288 GB+ RAM/VRAM |
 
 > **R2 warning:** 10 GB is enough for the lite/coder models and WebUI data.
@@ -374,7 +385,7 @@ docker compose up -d
 ```
 
 The archive is a clean copy taken with the containers stopped. For the flagship
-model the archive is 259–414 GB, so use a real external drive.
+model the archive is 259–501 GB, so use a real external drive.
 
 ---
 
@@ -488,6 +499,7 @@ DeepSeek-v4-1-Flash-Free/
 │  ├─ SSD-OFFLOAD-RUNTIME.md
 │  ├─ UNSLOTH-VS-GUAARDVARK.md
 │  ├─ GUAARDVARK-OPTIONAL.md
+│  ├─ FREE-LLM-ROUTER.md
 │  ├─ IMPECCABLE-SKILL.md
 │  └─ CLUSTER-GUIDE.md (in multi-agent/)
 ├─ agent-automation/            # AgenticSeek + n8n + Ollama offline automation
