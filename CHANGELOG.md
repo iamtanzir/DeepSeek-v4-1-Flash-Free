@@ -6,10 +6,12 @@
 - `site/`: static landing page ("Chrome Aurora", self-hosted fonts) with one **Download for Windows** button that serves the portable `.exe` as an attachment, plus an honest "not published yet" state when the file is missing.
 - `wrangler.jsonc` + `scripts/build-site.ps1`: deploy to Cloudflare Workers static assets or Pages; the 12 MB executable is copied at build time and stays out of git.
 - `site/_headers`: `Content-Disposition: attachment` for the executable.
+- `site/assets/icon.svg`: the studio mark as the browser-tab icon.
 
 ### Notes
 - Only the page and the download can live on Cloudflare. The app is a Windows desktop program and the models stay on the user's machine.
 - The executable is not code-signed yet, so Windows SmartScreen may warn on first run.
+- Live at https://tanzir-ai-studio.tanzir-ahmed.workers.dev; the deployed executable was checked against the local build by SHA-256.
 
 ## [1.3.0] - 2026-12-14
 
