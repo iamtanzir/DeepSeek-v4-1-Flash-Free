@@ -155,7 +155,9 @@ npx wrangler deploy                       # Cloudflare Workers static assets
 # or: npx wrangler pages deploy site      # Cloudflare Pages
 ```
 
-`wrangler.jsonc` points at `site/`. The .exe (12 MB) is not committed; it is
+`wrangler.jsonc` points at `site/`. Live deployment:
+**https://tanzir-ai-studio.tanzir-ahmed.workers.dev** (Workers static assets).
+The .exe (12 MB) is not committed; it is
 built from `desktop/studio.spec` and copied by the script. Only the landing page
 and the download can live on Cloudflare: the desktop app itself runs on Windows,
 and the models stay on the user's PC. The .exe is unsigned, so SmartScreen may
