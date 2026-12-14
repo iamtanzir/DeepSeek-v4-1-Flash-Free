@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/",
-  "name": "tanzir-ai-studio",
+  "name": "ai-studio",
   "compatibility_date": "2026-12-14",
   "assets": {
     "directory": "./site"

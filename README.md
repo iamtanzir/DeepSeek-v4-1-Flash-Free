@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 <!-- docs/banner.svg rendered as an image; inline version below is the no-file fallback -->
 <img src="./docs/banner.svg" alt="DeepSeek Free — v4.1 Flash &amp; Coder banner" width="100%" />
@@ -156,7 +156,7 @@ npx wrangler deploy                       # Cloudflare Workers static assets
 ```
 
 `wrangler.jsonc` points at `site/`. Live deployment:
-**https://tanzir-ai-studio.tanzir-ahmed.workers.dev** (Workers static assets).
+**https://ai-studio.tanzir-ahmed.workers.dev** (Workers static assets).
 The .exe (12 MB) is not committed; it is
 built from `desktop/studio.spec` and copied by the script. Only the landing page
 and the download can live on Cloudflare: the desktop app itself runs on Windows,
