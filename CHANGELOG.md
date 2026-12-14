@@ -1,5 +1,15 @@
 ﻿# Changelog
 
+## [1.3.2] - 2026-12-14
+
+### Added
+- `scripts/sign-exe.ps1`: Authenticode signing for the desktop build (`-Pfx`, `-Thumbprint`, `-Verify`), with SHA-256 and a timestamp server. A trusted code-signing certificate is the only way to change SmartScreen's `Publisher: Unknown publisher`; the version resource is not a publisher identity.
+- `scripts/build-site.ps1` now also writes `site/downloads/SHA256SUMS.txt`, and the landing page links it so a download can be verified before running.
+
+### Notes
+- The publisher identity is locked as **Tanzir Ahmed**: the app constant, the exe version resource, the landing page, and a `verify-docs.sh` guard.
+- The current .exe is signed with a self-signed code-signing certificate (`CN=Tanzir Ahmed`, valid until 2029) trusted only on this PC. Windows on other PCs still warns until a certificate from a public CA signs the build; `scripts/sign-exe.ps1 -Pfx` / `-Thumbprint` is ready for that.
+
 ## [1.3.1] - 2026-12-14
 
 ### Added

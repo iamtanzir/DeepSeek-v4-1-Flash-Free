@@ -150,8 +150,8 @@ telemetry. Full guide: [`desktop/README.md`](./desktop/README.md).
 deployment yet, the page says so instead of pretending.
 
 ```powershell
-powershell -File scripts/build-site.ps1   # copies the built .exe into site/downloads
-npx wrangler deploy                       # Cloudflare Workers static assets
+powershell -File scripts/build-site.ps1   # copies the built .exe into site/downloads + writes SHA256SUMS
+npx wrangler deploy                       # Cloudflare Workers static assets (ai-studio worker)
 # or: npx wrangler pages deploy site      # Cloudflare Pages
 ```
 
@@ -160,8 +160,16 @@ npx wrangler deploy                       # Cloudflare Workers static assets
 The .exe (12 MB) is not committed; it is
 built from `desktop/studio.spec` and copied by the script. Only the landing page
 and the download can live on Cloudflare: the desktop app itself runs on Windows,
-and the models stay on the user's PC. The .exe is unsigned, so SmartScreen may
-warn until it gets a code-signing certificate.
+and the models stay on the user's PC.
+
+**The .exe is signed with a local code-signing identity, `CN=Tanzir Ahmed`**
+(valid until 2029). This PC trusts it, so Windows shows Tanzir Ahmed as the
+publisher here. Other PCs do not trust a self-signed certificate and still warn:
+for them you need a code-signing certificate from a public CA, then
+`powershell -File scripts/sign-exe.ps1 -Pfx cert.pfx` (or `-Thumbprint`),
+rebuild the site and redeploy. The publisher name is locked in
+`desktop/studio/__init__.py`, `desktop/version_info.txt` and the landing page by
+`scripts/verify-docs.sh`.
 
 ---
 

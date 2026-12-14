@@ -406,6 +406,22 @@ h1 {
   color: var(--amber);
 }
 
+.checksum-link {
+  color: var(--text-3);
+  font-size: 0.6875rem;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  padding-bottom: 1px;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.checksum-link:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.checksum-link[hidden] { display: none; }
+
 
 /* ------------------------------------------------------------
    10  Panels: rows, notes, source

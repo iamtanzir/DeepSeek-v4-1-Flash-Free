@@ -145,12 +145,15 @@ for f in \
   site/assets/icon.svg \
   site/_headers \
   wrangler.jsonc \
-  scripts/build-site.ps1
+  scripts/build-site.ps1 \
+  scripts/sign-exe.ps1
 do
   [ -f "$f" ] || fail "missing required file: $f"
 done
 grep -qF 'desktop/README.md' README.md || fail "README must link desktop/README.md"
-grep -qF 'Tanzir Ahmed' desktop/studio/__init__.py || fail "desktop app must name its publisher"
+grep -qF 'PUBLISHER = "Tanzir Ahmed"' desktop/studio/__init__.py || fail "the publisher identity must stay Tanzir Ahmed"
+grep -qF "StringStruct('CompanyName', 'Tanzir Ahmed')" desktop/version_info.txt || fail "the exe version resource must keep Tanzir Ahmed as CompanyName"
+grep -qF 'Tanzir Ahmed' site/index.html || fail "landing page must name the publisher"
 grep -qF '127.0.0.1' desktop/studio/server.py || fail "desktop server must bind loopback"
 grep -qF 'X-Studio-Token' desktop/studio/server.py || fail "desktop API must stay token-guarded"
 grep -qF 'Skills this user taught you' desktop/studio/skills.py || fail "learned skills must reach the prompt"

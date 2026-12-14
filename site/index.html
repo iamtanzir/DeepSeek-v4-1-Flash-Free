@@ -47,6 +47,9 @@
       <p class="cta-note" id="download-note" role="status" aria-live="polite">
         No installer. One portable .exe. Python is not needed.
       </p>
+      <a class="checksum-link mono" id="checksum-link" href="downloads/SHA256SUMS.txt">
+        SHA-256 checksum
+      </a>
     </div>
   </header>
 
@@ -79,7 +82,7 @@
   <section class="panel glass" aria-labelledby="before-label">
     <h2 id="before-label" class="label">Before you install</h2>
     <ul class="notes">
-      <li><strong>The .exe is not code-signed.</strong> Windows SmartScreen may warn: choose <span class="mono">More info</span> then <span class="mono">Run anyway</span>, or build it yourself from source.</li>
+      <li><strong>The .exe is not code-signed.</strong> That is why the SmartScreen dialog says <span class="mono">Publisher: Unknown publisher</span>. Choose <span class="mono">More info</span> then <span class="mono">Run anyway</span>, verify the SHA-256 checksum first, or build it yourself from source.</li>
       <li><strong>No models are included.</strong> You point the studio at a model server you already run, and it can download weights for you.</li>
       <li><strong>Windows 10/11 with the WebView2 runtime</strong> (preinstalled on Windows 11 and current Windows 10).</li>
       <li><strong>MIT licensed, published by Tanzir Ahmed.</strong> The source is in the same repository as the stack docs.</li>

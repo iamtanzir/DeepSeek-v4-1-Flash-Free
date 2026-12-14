@@ -32,3 +32,4 @@ desktop/.venv/
 
 # landing page payload (built from desktop/dist, deployed separately)
 site/downloads/*.exe
+site/downloads/SHA256SUMS.txt
