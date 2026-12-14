@@ -315,6 +315,16 @@ h1 {
 }
 .foot p { margin: 0; }
 
+.foot-link {
+  color: var(--lime);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(184, 255, 107, 0.4);
+  padding-bottom: 1px;
+  transition: border-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.foot-link:hover { border-color: var(--lime); color: #fff; }
+
 /* --------------------------- responsive --------------------------- */
 
 @media (max-width: 720px) {

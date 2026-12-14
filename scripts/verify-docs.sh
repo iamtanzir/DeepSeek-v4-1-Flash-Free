@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # Verify documentation claims and repository hygiene.
 # Run: bash scripts/verify-docs.sh
 set -euo pipefail
@@ -160,6 +160,10 @@ fi
 # The landing page download button must point at the file the build script copies.
 grep -qF 'downloads/Tanzir-AI-Studio.exe' site/index.html || fail "landing page download href missing"
 grep -qF 'rel="icon"' site/index.html || fail "landing page must declare its icon"
+grep -qF 'https://www.supportkori.com/tanzirahmed' site/index.html || fail "landing page must link developer support"
+if grep -qF 'github.com/iamtanzir/DeepSeek-v4-1-Flash-Free' site/index.html ; then
+  fail "landing page must not repeat the repository URL"
+fi
 grep -qF 'site\downloads\Tanzir-AI-Studio.exe' scripts/build-site.ps1 || fail "build-site.ps1 must copy the exe to site/downloads"
 if grep -nE 'https?://(fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg\.com|jsdelivr)' site/index.html site/assets/site.css site/assets/site.js ; then
   fail "landing page must not pull external fonts or scripts"

@@ -12,6 +12,7 @@
 - Only the page and the download can live on Cloudflare. The app is a Windows desktop program and the models stay on the user's machine.
 - The executable is not code-signed yet, so Windows SmartScreen may warn on first run.
 - Live at https://tanzir-ai-studio.tanzir-ahmed.workers.dev; the deployed executable was checked against the local build by SHA-256.
+- The page footer links developer support (supportkori.com/tanzirahmed) instead of repeating the repository URL.
 
 ## [1.3.0] - 2026-12-14
 
