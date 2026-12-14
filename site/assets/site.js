@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 /* Honest download state: the button only promises a file that is really there. */
 
@@ -31,16 +31,4 @@
         "The .exe is not in this deployment yet. Build it from source (desktop/README.md) or publish it first.";
       note.dataset.tone = "warn";
     });
-
-  // The checksum file is written by scripts/build-site.ps1 next to the exe.
-  const sums = document.getElementById("checksum-link");
-  if (sums) {
-    fetch(sums.getAttribute("href"), { method: "HEAD", cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) sums.hidden = true;
-      })
-      .catch(() => {
-        sums.hidden = true;
-      });
-  }
 })();

@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## [1.4.1] - 2026-12-14
+
+### Changed
+- Removed the published SHA-256 checksum file from the landing page at the owner's request; the download link no longer references it.
+
 ## [1.4.0] - 2026-12-14
 
 ### Added

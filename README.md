@@ -150,7 +150,7 @@ telemetry. Full guide: [`desktop/README.md`](./desktop/README.md).
 deployment yet, the page says so instead of pretending.
 
 ```powershell
-powershell -File scripts/build-site.ps1   # copies the built .exe into site/downloads + writes SHA256SUMS
+powershell -File scripts/build-site.ps1   # copies the built .exe into site/downloads
 npx wrangler deploy                       # Cloudflare Workers static assets (ai-studio worker)
 # or: npx wrangler pages deploy site      # Cloudflare Pages
 ```
