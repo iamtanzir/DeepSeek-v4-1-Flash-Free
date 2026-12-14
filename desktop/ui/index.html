@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="assets/studio.css" />
 </head>
 <body>
-<a class="skip" href="#machine">Skip to machine facts</a>
+<a class="skip" href="#chat">Skip to chat</a>
 
 <div class="atmos" aria-hidden="true">
   <span class="blob b1"></span>
@@ -28,7 +28,7 @@
 <div class="shell">
 
   <aside class="rail">
-    <a class="brand" href="#machine" aria-label="Tanzir AI Studio, back to machine facts">
+    <a class="brand" href="#chat" aria-label="Tanzir AI Studio, back to chat">
       <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <rect x="1.5" y="1.5" width="21" height="21" rx="5" />
         <path d="M6.5 15.5V9M12 18V6M17.5 15.5v-4" />
@@ -40,10 +40,12 @@
     </a>
 
     <nav class="nav" aria-label="Studio sections">
-      <a href="#machine" class="nav-link" aria-current="true"><span class="nav-idx">01</span>Machine</a>
-      <a href="#models" class="nav-link"><span class="nav-idx">02</span>Models</a>
-      <a href="#library" class="nav-link"><span class="nav-idx">03</span>Library</a>
-      <a href="#transfers" class="nav-link"><span class="nav-idx">04</span>Transfers</a>
+      <a href="#chat" class="nav-link" aria-current="true"><span class="nav-idx">01</span><span class="nav-full">Chat</span><span class="nav-short">Chat</span></a>
+      <a href="#machine" class="nav-link"><span class="nav-idx">02</span><span class="nav-full">Machine</span><span class="nav-short">PC</span></a>
+      <a href="#models" class="nav-link"><span class="nav-idx">03</span><span class="nav-full">Models</span><span class="nav-short">Models</span></a>
+      <a href="#skills" class="nav-link"><span class="nav-idx">04</span><span class="nav-full">Skills</span><span class="nav-short">Skills</span></a>
+      <a href="#library" class="nav-link"><span class="nav-idx">05</span><span class="nav-full">Weight library</span><span class="nav-short">Files</span></a>
+      <a href="#transfers" class="nav-link"><span class="nav-idx">06</span><span class="nav-full">Transfers</span><span class="nav-short">Jobs</span></a>
     </nav>
 
     <div class="rail-foot">
@@ -58,9 +60,9 @@
       <div class="masthead-head">
         <h1>Tanzir AI Studio<br /><span class="h1-soft">your machine, measured.</span></h1>
         <p class="standfirst">
-          Reads this PC's real memory, sees which local models fit, and fetches the
-          weights you ask for — with every download resumable and none of it leaving
-          the machine.
+          Chats with any OpenAI-compatible model server, measures this PC's real memory,
+          fetches the weights you ask for, and keeps the skills you teach it. Nothing
+          leaves the machine.
         </p>
       </div>
 
@@ -95,6 +97,35 @@
         window open.
       </p>
     </noscript>
+
+    <section id="chat" class="section" aria-labelledby="chat-label">
+      <div class="section-head">
+        <h2 id="chat-label" class="label">Chat</h2>
+        <p class="section-note" id="chat-note">Talks to any OpenAI-compatible model server on this machine.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="field" style="flex: 1 1 320px;">
+          <input id="base-url" type="text" aria-label="Model server address" spellcheck="false" placeholder="http://127.0.0.1:11434/v1" />
+          <span class="field-hint">/v1</span>
+        </div>
+        <div class="field" style="flex: 0 1 230px;">
+          <input id="chat-model" type="text" aria-label="Model name" spellcheck="false" placeholder="model name" />
+        </div>
+        <button class="btn btn-ghost" type="button" id="save-settings">Connect</button>
+        <button class="btn btn-ghost" type="button" id="new-chat">New chat</button>
+      </div>
+
+      <div class="chat-log" id="chat-log" aria-live="polite"></div>
+
+      <form class="chat-form" id="chat-form">
+        <div class="field">
+          <textarea id="chat-input" rows="3" aria-label="Message" placeholder="Ask anything. Teach it: “always …”, “never …”, “remember …”."></textarea>
+        </div>
+        <button class="btn btn-solid" type="submit" id="send">Send</button>
+      </form>
+      <p class="probe-note" id="chat-status" role="status" aria-live="polite"></p>
+    </section>
 
     <section id="machine" class="section" aria-labelledby="machine-label">
       <div class="section-head">
@@ -196,6 +227,31 @@
         A model that does not fit may still be fetched, it just will not run resident on
         this machine. Nothing on this page starts a model.
       </p>
+    </section>
+
+    <section id="skills" class="section" aria-labelledby="skills-label">
+      <div class="section-head">
+        <h2 id="skills-label" class="label">Skills it keeps</h2>
+        <p class="section-note">Learned from your messages, or taught here. Stored on this PC only, injected into later chats.</p>
+      </div>
+
+      <form class="skill-form" id="skill-form" autocomplete="off">
+        <div class="field">
+          <input id="skill-input" type="text" placeholder="e.g. Always answer in Bangla when I write Bangla" aria-label="New skill" />
+        </div>
+        <select class="field" id="skill-scope" aria-label="Where the skill applies">
+          <option value="global">Every model</option>
+          <option value="model">This model only</option>
+        </select>
+        <button class="btn btn-solid" type="submit">Keep it</button>
+      </form>
+
+      <div class="toolbar">
+        <button class="btn btn-ghost" type="button" id="distill">Learn from this chat</button>
+        <p class="probe-note" id="skills-note" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="skills" id="skill-list"></div>
     </section>
 
     <section id="library" class="section" aria-labelledby="library-label">

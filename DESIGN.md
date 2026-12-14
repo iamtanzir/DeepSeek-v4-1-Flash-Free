@@ -197,6 +197,10 @@ Rules:
 - No gradient text. No rainbow borders. No glow on type.
 - The translucent white ramp (4%–60%) is one system for edges, hovers and scrims;
   the detector reports each literal alpha separately, and that is accepted.
+- Accepted findings: the decorative light field (coloured radial glows and the
+  glossy orbs) triggers the `dark-glow` / `radial-halo` heuristics by design.
+  They are `aria-hidden` atmosphere, never text or controls, and nothing is
+  layered on top of a reading. The same layer is used by the desktop studio.
 
 ## Typography
 

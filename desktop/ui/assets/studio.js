@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 /* ============================================================
    Tanzir AI Studio — front end
@@ -31,6 +31,12 @@ const state = {
   fileSort: "size",
   poll: 0,
   inspecting: false,
+  settings: null,
+  skills: [],
+  chats: [],
+  chat: null,
+  proposals: [],
+  sending: false,
 };
 
 /* ----------------------------- utilities ----------------------------- */
@@ -650,6 +656,21 @@ async function loadStatus() {
     state.catalog = data.catalog || [];
     state.quick = data.quick_repos || [];
     state.machine.ollama = data.ollama || [];
+    state.settings = data.settings || state.settings;
+    state.skills = data.skills || [];
+    state.chats = data.chats || [];
+
+    const base = $("#base-url");
+    if (base && document.activeElement !== base) base.value = state.settings.base_url;
+    const modelInput = $("#chat-model");
+    if (modelInput && document.activeElement !== modelInput) modelInput.value = state.settings.model;
+
+    if (!state.chat && state.chats.length) {
+      openChat(state.chats[0].id);
+    } else {
+      renderChat();
+    }
+    renderSkills();
 
     const version = $("#app-version");
     if (version) version.textContent = `${data.app.name} v${data.app.version} · ${data.app.license}`;
@@ -693,6 +714,271 @@ async function probe() {
       live ? "good" : ""
     );
   } catch (error) {
+    toast(error.message, "bad");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ------------------------------ chat -------------------------------- */
+
+function activeModel() {
+  const input = $("#chat-model");
+  return (input && input.value.trim()) || (state.settings && state.settings.model) || "";
+}
+
+function renderChat() {
+  const log = $("#chat-log");
+  if (!log) return;
+  log.textContent = "";
+
+  const messages = (state.chat && state.chat.messages) || [];
+  if (!messages.length) {
+    const empty = document.createElement("p");
+    empty.className = "msg-empty";
+    empty.textContent =
+      "No messages yet. Ask something, or teach a rule (“always …”, “never …”, “remember …”) and it lands in Skills.";
+    log.append(empty);
+    return;
+  }
+
+  for (const message of messages) {
+    const row = document.createElement("div");
+    row.className = "msg";
+    row.dataset.role = message.role;
+    const who = document.createElement("span");
+    who.className = "msg-k";
+    who.textContent = message.role === "user" ? "You" : activeModel() || "Model";
+    const body = document.createElement("p");
+    body.className = "msg-body";
+    body.textContent = message.content;
+    row.append(who, body);
+    log.append(row);
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+function setChatStatus(text, tone = "") {
+  const el = $("#chat-status");
+  if (!el) return;
+  el.textContent = text;
+  el.dataset.tone = tone;
+}
+
+async function ensureChat() {
+  if (state.chat) return state.chat;
+  const data = await api("/api/chats", { method: "POST", body: {} });
+  state.chat = data.chat;
+  state.chats = [data.chat, ...state.chats];
+  renderChat();
+  return state.chat;
+}
+
+async function openChat(chatId) {
+  try {
+    const data = await api(`/api/chat?id=${encodeURIComponent(chatId)}`);
+    state.chat = data.chat;
+    renderChat();
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+async function sendChat(text) {
+  if (state.sending) return;
+  const clean = String(text || "").trim();
+  if (!clean) return;
+
+  const input = $("#chat-input");
+  const button = $("#send");
+  state.sending = true;
+  if (button) button.disabled = true;
+  setChatStatus("Waiting for the model server…");
+
+  const chat = await ensureChat();
+  if (input) input.value = "";
+
+  // show the message immediately, even if the server then fails
+  state.chat.messages.push({ role: "user", content: clean });
+  renderChat();
+
+  try {
+    const data = await api("/api/chat", { method: "POST", body: { chat_id: chat.id, text: clean } });
+    state.chat = data.chat;
+    renderChat();
+    if (data.skills) {
+      state.skills = data.skills;
+      renderSkills();
+    }
+    if (data.learned && data.learned.length) {
+      setChatStatus(`Remembered ${data.learned.length} skill${data.learned.length === 1 ? "" : "s"} from this message.`, "good");
+    } else if (data.applied && data.applied.length) {
+      setChatStatus(`Answered with ${data.applied.length} learned skill${data.applied.length === 1 ? "" : "s"} in the prompt.`);
+    } else {
+      setChatStatus("");
+    }
+  } catch (error) {
+    setChatStatus(error.message, "warn");
+    try {
+      const fresh = await api(`/api/chat?id=${encodeURIComponent(chat.id)}`);
+      state.chat = fresh.chat;
+      renderChat();
+    } catch {
+      /* keep the optimistic message */
+    }
+  } finally {
+    state.sending = false;
+    if (button) button.disabled = false;
+  }
+}
+
+async function saveSettings() {
+  const base = $("#base-url");
+  const model = $("#chat-model");
+  try {
+    const data = await api("/api/settings", {
+      method: "POST",
+      body: { base_url: base ? base.value : undefined, model: model ? model.value : undefined },
+    });
+    state.settings = data.settings;
+    if (base) base.value = data.settings.base_url;
+    if (model) model.value = data.settings.model;
+    toast(`Chat will use ${data.settings.model} at ${data.settings.base_url}`, "good");
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+/* ----------------------------- skills ------------------------------- */
+
+function renderSkills() {
+  const list = $("#skill-list");
+  if (!list) return;
+  list.textContent = "";
+
+  for (const proposal of state.proposals) {
+    const row = document.createElement("div");
+    row.className = "skill proposal";
+    const wrap = document.createElement("div");
+    const text = document.createElement("p");
+    text.className = "skill-text";
+    text.textContent = proposal;
+    const meta = document.createElement("p");
+    meta.className = "skill-meta";
+    meta.textContent = "Proposed by the model · not kept yet";
+    wrap.append(text, meta);
+
+    const actions = document.createElement("div");
+    actions.className = "skill-actions";
+    actions.append(
+      button("Keep", "btn btn-ghost", () => keepSkill(proposal)),
+      button("Dismiss", "btn btn-ghost", () => {
+        state.proposals = state.proposals.filter((p) => p !== proposal);
+        renderSkills();
+      })
+    );
+    row.append(wrap, actions);
+    list.append(row);
+  }
+
+  if (!state.skills.length && !state.proposals.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.style.borderTop = "0";
+    empty.textContent =
+      "No skills yet. They appear here when you teach a rule in chat, when the model proposes one, or when you add one above.";
+    list.append(empty);
+    return;
+  }
+
+  for (const skill of state.skills) {
+    const row = document.createElement("div");
+    row.className = "skill";
+    row.dataset.pinned = String(Boolean(skill.pinned));
+
+    const wrap = document.createElement("div");
+    const text = document.createElement("p");
+    text.className = "skill-text";
+    text.textContent = skill.text;
+    const meta = document.createElement("p");
+    meta.className = "skill-meta";
+    const source = document.createElement("span");
+    source.className = "tag";
+    source.dataset.source = skill.source;
+    source.textContent = skill.source === "learned" ? "learned" : "taught";
+    const scope = document.createElement("span");
+    scope.textContent = skill.scope === "global" ? "every model" : skill.scope;
+    const uses = document.createElement("span");
+    uses.textContent = `${skill.uses} use${skill.uses === 1 ? "" : "s"}`;
+    meta.append(source, scope, uses);
+    wrap.append(text, meta);
+
+    const actions = document.createElement("div");
+    actions.className = "skill-actions";
+    actions.append(
+      button(skill.pinned ? "Unpin" : "Pin", "btn btn-ghost", () => updateSkill(skill.id, { pinned: !skill.pinned })),
+      button("Delete", "btn btn-ghost", () => deleteSkill(skill.id))
+    );
+
+    row.append(wrap, actions);
+    list.append(row);
+  }
+}
+
+async function keepSkill(text, source = "user") {
+  const scopeSelect = $("#skill-scope");
+  const scope = source === "learned" ? "global" : scopeSelect && scopeSelect.value === "model" ? activeModel() || "global" : "global";
+  try {
+    const data = await api("/api/skills", { method: "POST", body: { text, scope, source } });
+    state.skills = data.skills;
+    state.proposals = state.proposals.filter((p) => p !== text);
+    renderSkills();
+    const input = $("#skill-input");
+    if (input) input.value = "";
+    toast("Skill kept. It will shape later answers.", "good");
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+async function updateSkill(id, changes) {
+  try {
+    const data = await api("/api/skills/update", { method: "POST", body: { id, ...changes } });
+    state.skills = data.skills;
+    renderSkills();
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+async function deleteSkill(id) {
+  try {
+    const data = await api("/api/skills/delete", { method: "POST", body: { id } });
+    state.skills = data.skills;
+    renderSkills();
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+async function distill() {
+  const note = $("#skills-note");
+  if (!state.chat || !state.chat.messages.length) {
+    toast("Say something in chat first, then learn from it.", "bad");
+    return;
+  }
+  const btn = $("#distill");
+  if (btn) btn.disabled = true;
+  if (note) note.textContent = "Asking the model what is worth keeping…";
+  try {
+    const data = await api("/api/skills/distill", { method: "POST", body: { chat_id: state.chat.id } });
+    state.proposals = data.proposals || [];
+    renderSkills();
+    if (note) note.textContent = state.proposals.length
+      ? `${state.proposals.length} proposal${state.proposals.length === 1 ? "" : "s"} below. Keep only what you agree with.`
+      : "The model found nothing durable worth keeping.";
+  } catch (error) {
+    if (note) note.textContent = "";
     toast(error.message, "bad");
   } finally {
     if (btn) btn.disabled = false;
@@ -778,6 +1064,39 @@ function init() {
   $("#probe")?.addEventListener("click", probe);
   $("#reveal")?.addEventListener("click", reveal);
   $("#reveal-2")?.addEventListener("click", reveal);
+
+  $("#chat-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    sendChat($("#chat-input").value);
+  });
+
+  $("#chat-input")?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      sendChat($("#chat-input").value);
+    }
+  });
+
+  $("#save-settings")?.addEventListener("click", saveSettings);
+
+  $("#new-chat")?.addEventListener("click", async () => {
+    try {
+      const data = await api("/api/chats", { method: "POST", body: {} });
+      state.chat = data.chat;
+      state.chats = [data.chat, ...state.chats];
+      renderChat();
+      setChatStatus("New chat started.");
+    } catch (error) {
+      toast(error.message, "bad");
+    }
+  });
+
+  $("#skill-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    keepSkill($("#skill-input").value);
+  });
+
+  $("#distill")?.addEventListener("click", distill);
 
   $("#download-all")?.addEventListener("click", () => {
     if (!state.repo) return;

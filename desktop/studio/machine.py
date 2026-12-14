@@ -20,6 +20,18 @@ def models_dir() -> Path:
     return (Path.home() / "AI Models" / "Tanzir Studio").resolve()
 
 
+def data_dir() -> Path:
+    """Where chats, skills and settings live. Override with TANZIR_STUDIO_DATA."""
+    env = os.environ.get("TANZIR_STUDIO_DATA")
+    if env:
+        path = Path(env).expanduser().resolve()
+    else:
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".cache")
+        path = (Path(base) / "TanzirAIStudio" / "data").resolve()
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 class _MemoryStatusEx(ctypes.Structure):
     _fields_ = [
         ("dwLength", ctypes.c_ulong),

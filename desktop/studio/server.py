@@ -23,8 +23,10 @@ from urllib.parse import parse_qs, urlparse
 
 from . import APP_NAME, APP_VERSION, LICENSE, PUBLISHER
 from .catalog import CATALOG, QUICK_REPOS
+from .chat import ChatError, ChatStore, SettingsStore, build_messages, chat_completion, distill_skills, learn_from_turn
 from .hf import HfError, JobManager, inspect_repo
-from .machine import models_dir, snapshot
+from .machine import data_dir, models_dir, snapshot
+from .skills import SkillError, SkillStore
 
 UI_DIR = Path(__file__).resolve().parent.parent / "ui"
 ENDPOINTS = [
@@ -105,6 +107,10 @@ class StudioServer(ThreadingHTTPServer):
         self.token = token
         self.jobs = JobManager()
         self.started = time.time()
+        root = data_dir()
+        self.skills = SkillStore(root / "skills.json")
+        self.chats = ChatStore(root / "chats.json")
+        self.settings = SettingsStore(root / "settings.json")
 
 
 class StudioHandler(BaseHTTPRequestHandler):
@@ -192,6 +198,66 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._json({"cancelled": ok})
             return
 
+        if parsed.path == "/api/settings":
+            try:
+                self._json({"settings": self.server.settings.update(data)})
+            except ChatError as exc:
+                self._error(str(exc))
+            return
+
+        if parsed.path == "/api/skills":
+            try:
+                skill = self.server.skills.add(
+                    str(data.get("text") or ""),
+                    scope=str(data.get("scope") or "global"),
+                    source=str(data.get("source") or "user"),
+                )
+                self._json({"skill": skill, "skills": self.server.skills.list()}, 201)
+            except SkillError as exc:
+                self._error(str(exc))
+            return
+
+        if parsed.path == "/api/skills/update":
+            try:
+                skill = self.server.skills.update(
+                    str(data.get("id") or ""),
+                    text=data.get("text"),
+                    pinned=data.get("pinned") if isinstance(data.get("pinned"), bool) else None,
+                )
+                self._json({"skill": skill, "skills": self.server.skills.list()})
+            except SkillError as exc:
+                self._error(str(exc))
+            return
+
+        if parsed.path == "/api/skills/delete":
+            deleted = self.server.skills.delete(str(data.get("id") or ""))
+            self._json({"deleted": deleted, "skills": self.server.skills.list()})
+            return
+
+        if parsed.path == "/api/skills/distill":
+            settings = self.server.settings.raw()
+            try:
+                chat = self.server.chats.get(str(data.get("chat_id") or ""))
+                proposals = distill_skills(
+                    settings["base_url"], settings["api_key"], settings["model"], chat
+                )
+                self._json({"proposals": proposals})
+            except (ChatError, SkillError) as exc:
+                self._error(str(exc), 502)
+            return
+
+        if parsed.path == "/api/chats":
+            self._json({"chat": self.server.chats.create(self.server.settings.raw()["model"])}, 201)
+            return
+
+        if parsed.path == "/api/chat/delete":
+            self._json({"deleted": self.server.chats.delete(str(data.get("chat_id") or ""))})
+            return
+
+        if parsed.path == "/api/chat":
+            self._chat(data)
+            return
+
         if parsed.path == "/api/reveal":
             target = str(data.get("target") or "models")
             folder = models_dir() if target == "models" else models_dir().parent
@@ -226,6 +292,9 @@ class StudioHandler(BaseHTTPRequestHandler):
                     "hf_token": bool(
                         os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
                     ),
+                    "settings": self.server.settings.get(),
+                    "skills": self.server.skills.list(),
+                    "chats": self.server.chats.list(),
                     "uptime_s": int(time.time() - self.server.started),
                 }
             )
@@ -243,6 +312,26 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._json({"jobs": self.server.jobs.list()})
             return
 
+        if path == "/api/settings":
+            self._json({"settings": self.server.settings.get()})
+            return
+
+        if path == "/api/skills":
+            self._json({"skills": self.server.skills.list()})
+            return
+
+        if path == "/api/chats":
+            self._json({"chats": self.server.chats.list()})
+            return
+
+        if path == "/api/chat":
+            chat_id = (query.get("id") or [""])[0]
+            try:
+                self._json({"chat": self.server.chats.get(chat_id)})
+            except ChatError as exc:
+                self._error(str(exc), 404)
+            return
+
         if path == "/api/hf":
             repo = (query.get("repo") or [""])[0]
             try:
@@ -252,6 +341,51 @@ class StudioHandler(BaseHTTPRequestHandler):
             return
 
         self._error("Unknown endpoint.", 404)
+
+    def _chat(self, data: dict) -> None:
+        text = str(data.get("text") or "").strip()
+        if not text:
+            self._error("Write a message first.")
+            return
+        if len(text) > 8000:
+            self._error("Keep one message under 8000 characters.")
+            return
+
+        settings = self.server.settings.raw()
+        try:
+            chat = self.server.chats.get(str(data.get("chat_id") or ""))
+        except ChatError as exc:
+            self._error(str(exc), 404)
+            return
+
+        chat = self.server.chats.append(chat["id"], "user", text)
+        skills = self.server.skills.for_prompt(settings["model"])
+        messages = build_messages(chat, skills, settings, text)
+        try:
+            reply = chat_completion(settings["base_url"], settings["api_key"], settings["model"], messages)
+        except ChatError as exc:
+            self._json({"error": str(exc), "chat": chat}, 502)
+            return
+
+        chat = self.server.chats.append(chat["id"], "assistant", reply or "(empty answer)")
+        self.server.skills.mark_used([s["id"] for s in skills])
+
+        learned = []
+        for text_skill in learn_from_turn(text):
+            try:
+                learned.append(self.server.skills.add(text_skill, source="learned"))
+            except SkillError:
+                continue
+
+        self._json(
+            {
+                "chat": chat,
+                "reply": reply,
+                "learned": learned,
+                "applied": [{"id": s["id"], "text": s["text"]} for s in skills],
+                "skills": self.server.skills.list(),
+            }
+        )
 
     def _static(self, path: str) -> None:
         if path in ("", "/"):

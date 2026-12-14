@@ -124,9 +124,11 @@ usage and states: [`dashboard/README.md`](./dashboard/README.md).
 ## 🖥️ Tanzir AI Studio (Windows desktop app)
 
 The same stack as a native desktop app: a WebView2 window around a loopback
-server. It measures this PC, shows which models fit resident, lists what Ollama
-already has, inspects a model repository before downloading, and fetches weights
-with resumable transfers. Publisher: **Tanzir Ahmed**.
+server. It chats with any OpenAI-compatible model server, keeps the skills you
+teach it (and injects them into later prompts), measures this PC, shows which
+models fit resident, lists what Ollama already has, inspects a model repository
+before downloading, and fetches weights with resumable transfers. Publisher:
+**Tanzir Ahmed**.
 
 ```powershell
 cd desktop

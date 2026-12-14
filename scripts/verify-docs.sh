@@ -127,6 +127,9 @@ for f in \
   desktop/studio/hf.py \
   desktop/studio/machine.py \
   desktop/studio/catalog.py \
+  desktop/studio/skills.py \
+  desktop/studio/chat.py \
+  desktop/tests/test_studio.py \
   desktop/ui/index.html \
   desktop/ui/assets/app.css \
   desktop/ui/assets/studio.css \
@@ -143,6 +146,10 @@ grep -qF 'desktop/README.md' README.md || fail "README must link desktop/README.
 grep -qF 'Tanzir Ahmed' desktop/studio/__init__.py || fail "desktop app must name its publisher"
 grep -qF '127.0.0.1' desktop/studio/server.py || fail "desktop server must bind loopback"
 grep -qF 'X-Studio-Token' desktop/studio/server.py || fail "desktop API must stay token-guarded"
+grep -qF 'Skills this user taught you' desktop/studio/skills.py || fail "learned skills must reach the prompt"
+if grep -qE '^(import|from) (requests|httpx|aiohttp)' desktop/studio/*.py ; then
+  fail "desktop backend must stay on the standard library for HTTP"
+fi
 if grep -nE 'https?://(fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg\.com|jsdelivr)' desktop/ui/index.html desktop/ui/assets/app.css desktop/ui/assets/studio.css desktop/ui/assets/studio.js ; then
   fail "desktop UI must not pull external fonts or scripts"
 fi

@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0] - 2026-12-14
+
+### Added
+- Tanzir AI Studio (desktop) can now **chat with any OpenAI-compatible model server** (Ollama, llama.cpp, MLX, Free-LLM router, remote API): saved conversations, per-chat history, editable server address and model name.
+- **Skill memory that persists**: explicit rules you teach in a message ("always …", "never …", "remember …", Bangla equivalents) are stored and injected into the system prompt of every later request. Skills can be added by hand, pinned, deleted, scoped to one model, or proposed by the model from the current chat and approved one by one.
+- Skills, chats and settings are plain local JSON in `%LOCALAPPDATA%\TanzirAIStudio\data` (override with `TANZIR_STUDIO_DATA`); nothing is uploaded.
+- `desktop/tests/`: 23 offline unit tests (skill store, rule extraction, prompt building, chat store, settings validation, OpenAI client against a stub server).
+
+### Notes
+- Self-improvement is memory, not weight training: the model file never changes; the instructions it receives do.
+- Verified in the browser at 390, 980 and 1366 px; the packaged exe launches and its API refuses requests without the session token.
+
 ## [1.2.1] - 2026-12-14
 
 ### Fixed
