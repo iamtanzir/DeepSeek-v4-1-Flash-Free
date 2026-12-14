@@ -68,7 +68,8 @@ class SkillStore:
                     "id": str(item.get("id") or uuid.uuid4().hex[:10]),
                     "text": str(item["text"])[:MAX_TEXT],
                     "scope": str(item.get("scope") or "global"),
-                    "source": "user" if item.get("source") == "user" else "learned",
+                    "source": item.get("source") if item.get("source") in ("user", "learned", "pulled") else "user",
+                    "origin": str(item.get("origin") or "")[:500],
                     "pinned": bool(item.get("pinned")),
                     "uses": int(item.get("uses") or 0),
                     "created": float(item.get("created") or time.time()),
@@ -92,15 +93,18 @@ class SkillStore:
         items.sort(key=lambda i: (not i["pinned"], -i["uses"], -i["updated"]))
         return items
 
-    def add(self, text: str, scope: str = "global", source: str = "user") -> dict:
+    def add(self, text: str, scope: str = "global", source: str = "user", origin: str = "") -> dict:
         text = clean_text(text)
         scope = scope.strip() or "global"
-        source = "user" if source == "user" else "learned"
+        source = source if source in ("user", "learned", "pulled") else "user"
+        origin = str(origin or "")[:500]
         with self._lock:
             for item in self._items:
                 if normalize(item["text"]) == normalize(text) and item["scope"] == scope:
                     item["uses"] += 1
                     item["updated"] = time.time()
+                    if origin and not item["origin"]:
+                        item["origin"] = origin
                     self._save()
                     return dict(item)
             if len(self._items) >= MAX_SKILLS:
@@ -111,6 +115,7 @@ class SkillStore:
                 "text": text,
                 "scope": scope,
                 "source": source,
+                "origin": origin,
                 "pinned": False,
                 "uses": 0,
                 "created": now,

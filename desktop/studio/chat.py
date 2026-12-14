@@ -18,6 +18,7 @@ import uuid
 from pathlib import Path
 
 from .skills import SkillError, extract_skills, prompt_block
+from .secret import protect, unprotect
 
 USER_AGENT = "TanzirAIStudio/1.0 (+local desktop app)"
 MAX_MESSAGES = 200
@@ -68,12 +69,16 @@ class SettingsStore:
             for key in data:
                 if isinstance(raw.get(key), str):
                     data[key] = raw[key]
+        # The key is stored protected (DPAPI on Windows); keep plaintext in memory.
+        data["api_key"] = unprotect(data["api_key"])
         return data
 
     def _save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        on_disk = dict(self._data)
+        on_disk["api_key"] = protect(on_disk["api_key"])
         tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self._data, indent=2), encoding="utf-8")
+        tmp.write_text(json.dumps(on_disk, indent=2), encoding="utf-8")
         tmp.replace(self.path)
 
     def get(self) -> dict:

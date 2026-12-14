@@ -128,7 +128,9 @@ for f in \
   desktop/studio/machine.py \
   desktop/studio/catalog.py \
   desktop/studio/skills.py \
+  desktop/studio/pull.py \
   desktop/studio/chat.py \
+  desktop/studio/secret.py \
   desktop/tests/test_studio.py \
   desktop/ui/index.html \
   desktop/ui/assets/app.css \
@@ -157,6 +159,13 @@ grep -qF 'Tanzir Ahmed' site/index.html || fail "landing page must name the publ
 grep -qF '127.0.0.1' desktop/studio/server.py || fail "desktop server must bind loopback"
 grep -qF 'X-Studio-Token' desktop/studio/server.py || fail "desktop API must stay token-guarded"
 grep -qF 'Skills this user taught you' desktop/studio/skills.py || fail "learned skills must reach the prompt"
+grep -qF 'CryptProtectData' desktop/studio/secret.py || fail "stored API keys must stay encrypted"
+grep -qF 'Only https:// addresses can be pulled' desktop/studio/pull.py || fail "skill pulls must stay https-only"
+grep -qF 'MAX_BYTES = 256 * 1024' desktop/studio/pull.py || fail "skill pulls must stay size-capped"
+grep -qF '_host_ok' desktop/studio/server.py || fail "the studio server must validate the Host header"
+grep -qF 'Content-Security-Policy' desktop/studio/server.py || fail "the studio UI must ship a CSP"
+grep -qF 'Content-Security-Policy' site/_headers || fail "the landing page must ship a CSP"
+grep -qF 'frame-ancestors' site/_headers || fail "the landing page must refuse framing"
 if grep -qE '^(import|from) (requests|httpx|aiohttp)' desktop/studio/*.py ; then
   fail "desktop backend must stay on the standard library for HTTP"
 fi

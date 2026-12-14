@@ -247,6 +247,13 @@
         <p class="section-note">Learned from your messages, or taught here. Stored on this PC only, injected into later chats.</p>
       </div>
 
+      <form class="skill-form pull-form" id="pull-form" autocomplete="off">
+        <div class="field">
+          <input id="pull-input" type="url" placeholder="https://skillsllm.com/skill/… · https://www.mdskills.ai/skills/… · https://github.com/owner/repo" aria-label="Skill URL to pull" spellcheck="false" />
+        </div>
+        <button class="btn btn-ghost" type="submit" id="pull-btn">Pull</button>
+      </form>
+
       <form class="skill-form" id="skill-form" autocomplete="off">
         <div class="field">
           <input id="skill-input" type="text" placeholder="e.g. Always answer in Bangla when I write Bangla" aria-label="New skill" />

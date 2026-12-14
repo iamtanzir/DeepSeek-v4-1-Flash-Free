@@ -11,7 +11,10 @@ no telemetry, no background traffic. It can:
 - **learn and keep skills**: explicit rules you teach in a message
   ("always …", "never …", "remember …") are stored, and every later request
   carries them in the system prompt. You can also add, pin, edit or delete
-  skills by hand, or ask the model to propose rules from the conversation;
+  skills by hand, ask the model to propose rules from the conversation, or
+  **pull a skill** from SkillsLLM, mdskills, a GitHub repository or any public
+  SKILL.md link: the studio fetches the text, extracts the short rules and you
+  keep the ones you agree with;
 - **measure this machine** (RAM, free disk at the model folder, CPU, OS) and say
   which models in the stack fit resident, which need the SSD path, and which are
   too large;
@@ -97,6 +100,8 @@ desktop/
 │  ├─ hf.py               repository inspection + resumable download jobs
 │  ├─ catalog.py          the model catalogue shown in the app
 │  ├─ skills.py           skill store, rule extraction, prompt block
+│  ├─ pull.py             pulls rules from SkillsLLM/mdskills/GitHub/SKILL.md
+│  ├─ secret.py           DPAPI-protected secrets at rest
 │  ├─ chat.py             chat store, settings, OpenAI client, distillation
 │  └─ server.py           loopback HTTP server, token-guarded /api
 ├─ ui/                    the window's HTML/CSS/JS
@@ -111,12 +116,32 @@ desktop/
 
 ## Security notes
 
-- The server binds `127.0.0.1` only, on the first free port in 8899–8919, and
-  every `/api` call needs the per-run token that is injected into the page, so
-  another local page cannot drive the downloader or the chat.
-- File names from the host are sanitised before they become paths; nothing can
-  escape the model folder.
-- The model server address you connect to is your choice; the studio never
-  contacts one you did not enter (the default is your own `127.0.0.1:11434`).
+- **No SQL database.** Chats, skills and settings are JSON files under
+  `%LOCALAPPDATA%\TanzirAIStudio\data`, parsed with strict type checks. There is no
+  query language to inject into, so SQL injection has no surface here; the only
+  SQL in the stack lives outside this repo (Ollama/Open WebUI/n8n).
+- **The server is loopback-only** (`127.0.0.1`, first free port in 8899–8919) and
+  rejects any request whose `Host` header is not `127.0.0.1`, `localhost` or `::1`
+  (DNS-rebinding defence).
+- **Every `/api` call needs the per-run token** injected into the page; another
+  local page cannot drive the downloader or the chat. The token dies with the
+  process and is never written to disk.
+- **Pages are served with a strict CSP** (`default-src 'self'`, no inline
+  scripts), `X-Frame-Options: DENY` (no clickjacking), `Referrer-Policy:
+  no-referrer` and `X-Content-Type-Options: nosniff`.
+- **The API key is encrypted at rest with Windows DPAPI** (per user, per
+  machine), so a copied `settings.json` cannot be read on another account or PC.
+  On non-Windows systems it is stored with an explicit `plain:` prefix instead of
+  pretending to be encrypted.
+- **File names from the model host are sanitised** before they become paths;
+  nothing can escape the model folder, and static files are resolved inside the
+  UI folder only.
+- **Pulled skills are text only.** The pull accepts `https://` addresses, caps
+  documents at 256 KB (pages and trees at 2 MB), stores only the short rules you
+  keep, and never executes scripts bundled with a skill.
+- **The executable is signed** with the local identity `CN=Tanzir Ahmed`
+  (`scripts/sign-exe.ps1 -Verify`). A signature from a public CA is still needed
+  for other PCs to trust it, and the published SHA-256 lets anyone check the
+  download.
 - HIDra and LOREA are cyber-tuned. Use them only on systems you own or have
   written permission to test: authorized red-team, CTF, and lab work.

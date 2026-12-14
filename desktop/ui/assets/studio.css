@@ -190,6 +190,8 @@ select.field option { background: #0a0618; color: #fff; }
   align-items: stretch;
 }
 
+.pull-form { grid-template-columns: minmax(0, 1fr) auto; }
+
 .skills { display: grid; gap: 8px; }
 
 .skill {
@@ -227,6 +229,7 @@ select.field option { background: #0a0618; color: #fff; }
 }
 
 .tag[data-source="learned"] { color: var(--cyan); border-color: rgba(95, 229, 255, 0.3); }
+.tag[data-source="pulled"] { color: var(--lime); border-color: rgba(184, 255, 107, 0.35); }
 .tag[data-source="user"] { color: var(--violet); border-color: rgba(167, 139, 250, 0.35); }
 
 .skill-actions { display: flex; gap: 6px; }

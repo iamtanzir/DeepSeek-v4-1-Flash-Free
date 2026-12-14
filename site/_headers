@@ -1,3 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 /downloads/Tanzir-AI-Studio.exe
   Content-Disposition: attachment; filename="Tanzir-AI-Studio.exe"
   Content-Type: application/octet-stream

@@ -10,6 +10,7 @@ import hmac
 import json
 import mimetypes
 import os
+import re
 import secrets
 import threading
 import time
@@ -26,9 +27,20 @@ from .catalog import CATALOG, QUICK_REPOS
 from .chat import ChatError, ChatStore, SettingsStore, build_messages, chat_completion, distill_skills, learn_from_turn
 from .hf import HfError, JobManager, inspect_repo
 from .machine import data_dir, models_dir, snapshot
+from .pull import PullError, resolve as resolve_skill
 from .skills import SkillError, SkillStore
 
 UI_DIR = Path(__file__).resolve().parent.parent / "ui"
+SECURITY_HEADERS = (
+    ("X-Frame-Options", "DENY"),
+    ("Referrer-Policy", "no-referrer"),
+    (
+        "Content-Security-Policy",
+        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
+        "form-action 'self'",
+    ),
+)
 ENDPOINTS = [
     {"key": "ollama", "name": "Ollama", "url": "http://127.0.0.1:11434/api/tags", "port": "11434"},
     {"key": "hidra", "name": "HIDra", "url": "http://127.0.0.1:8081/v1/models", "port": "8081"},
@@ -128,9 +140,15 @@ class StudioHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if content_type.startswith("text/html"):
+            for name, value in SECURITY_HEADERS:
+                self.send_header(name, value)
         self.end_headers()
         if self.command != "HEAD":
-            self.wfile.write(body)
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+                pass  # the client went away; nothing to answer to
 
     def _json(self, data, status: int = 200) -> None:
         self._send(status, json.dumps(data).encode("utf-8"), "application/json; charset=utf-8")
@@ -152,9 +170,21 @@ class StudioHandler(BaseHTTPRequestHandler):
             raise ValueError("Expected a JSON object.")
         return data
 
+    def _host_ok(self) -> bool:
+        """Only answer requests addressed to this machine (defends against DNS rebinding)."""
+        host = (self.headers.get("Host") or "").strip()
+        match = re.match(r"^(\[[^\]]+\]|[^:]+)(?::\d+)?$", host)
+        name = (match.group(1) if match else "").strip("[]").lower()
+        if name in ("127.0.0.1", "localhost", "::1"):
+            return True
+        self._error("This studio only answers requests addressed to 127.0.0.1.", 403)
+        return False
+
     # ------------------------------ routes -----------------------------
 
     def do_GET(self) -> None:  # noqa: N802
+        if not self._host_ok():
+            return
         parsed = urlparse(self.path)
         path = parsed.path
         if path.startswith("/api/"):
@@ -169,6 +199,8 @@ class StudioHandler(BaseHTTPRequestHandler):
         self.do_GET()
 
     def do_POST(self) -> None:  # noqa: N802
+        if not self._host_ok():
+            return
         parsed = urlparse(self.path)
         if not self._authorized():
             self._error("Missing studio token.", 403)
@@ -211,10 +243,19 @@ class StudioHandler(BaseHTTPRequestHandler):
                     str(data.get("text") or ""),
                     scope=str(data.get("scope") or "global"),
                     source=str(data.get("source") or "user"),
+                    origin=str(data.get("origin") or ""),
                 )
                 self._json({"skill": skill, "skills": self.server.skills.list()}, 201)
             except SkillError as exc:
                 self._error(str(exc))
+            return
+
+        if parsed.path == "/api/skills/pull":
+            try:
+                pulled = resolve_skill(str(data.get("url") or ""))
+                self._json(pulled)
+            except PullError as exc:
+                self._error(str(exc), 502)
             return
 
         if parsed.path == "/api/skills/update":

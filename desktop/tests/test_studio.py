@@ -1,4 +1,4 @@
-"""Offline tests for the studio's skill memory and chat plumbing.
+﻿"""Offline tests for the studio's skill memory and chat plumbing.
 
 Run from the repo root:
     python -m unittest discover -s desktop/tests -v
@@ -9,10 +9,12 @@ No model and no network: a tiny stub server stands in for the OpenAI API.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -27,6 +29,8 @@ from studio.chat import (  # noqa: E402
     chat_completion,
     distill_skills,
 )
+from studio import pull
+from studio.secret import PLAIN_PREFIX, protect, unprotect  # noqa: E402
 from studio.skills import SkillError, SkillStore, extract_skills, prompt_block  # noqa: E402
 
 
@@ -178,6 +182,25 @@ class ChatStoreTests(unittest.TestCase):
             self.store.get("nope")
 
 
+class SecretTests(unittest.TestCase):
+    def test_round_trip(self):
+        stored = protect("hf_secret_value")
+        self.assertNotEqual(stored, "hf_secret_value")
+        self.assertEqual(unprotect(stored), "hf_secret_value")
+
+    def test_empty(self):
+        self.assertEqual(protect(""), "")
+        self.assertEqual(unprotect(""), "")
+
+    def test_legacy_plaintext_still_reads(self):
+        self.assertEqual(unprotect("old style key"), "old style key")
+
+    def test_windows_uses_dpapi(self):
+        if sys.platform != "win32":
+            self.skipTest("DPAPI is Windows-only")
+        self.assertTrue(protect("k").startswith("dpapi:"))
+
+
 class SettingsTests(unittest.TestCase):
     def test_defaults_and_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -189,6 +212,75 @@ class SettingsTests(unittest.TestCase):
             self.assertEqual(updated["base_url"], "http://127.0.0.1:4000/v1")
             self.assertEqual(updated["api_key"], "set")
             self.assertEqual(settings.raw()["api_key"], "secret")
+
+    def test_key_is_not_written_in_clear(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "settings.json"
+            settings = SettingsStore(path)
+            settings.update({"api_key": "super-secret-key"})
+            text = path.read_text(encoding="utf-8")
+            if sys.platform == "win32":
+                self.assertNotIn("super-secret-key", text)
+                self.assertIn("dpapi:", text)
+            else:
+                self.assertIn(PLAIN_PREFIX + "super-secret-key", text)
+            self.assertEqual(SettingsStore(path).raw()["api_key"], "super-secret-key")
+
+
+class ServerSecurityTests(unittest.TestCase):
+    def setUp(self):
+        import http.client
+        import threading
+
+        from studio.server import StudioServer
+
+        self.http = http.client
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = os.environ.get("TANZIR_STUDIO_DATA")
+        os.environ["TANZIR_STUDIO_DATA"] = self.tmp.name
+        self.server = StudioServer(("127.0.0.1", 0), "test-token")
+        self.port = self.server.server_address[1]
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        if self.old is None:
+            os.environ.pop("TANZIR_STUDIO_DATA", None)
+        else:
+            os.environ["TANZIR_STUDIO_DATA"] = self.old
+        self.tmp.cleanup()
+
+    def _get(self, path, headers=None):
+        conn = self.http.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        conn.request("GET", path, headers=headers or {})
+        res = conn.getresponse()
+        body = res.read()
+        conn.close()
+        return res, body
+
+    def test_foreign_host_is_refused(self):
+        res, _ = self._get("/", headers={"Host": "evil.example"})
+        self.assertEqual(res.status, 403)
+
+    def test_loopback_host_serves_with_csp(self):
+        res, body = self._get("/")
+        self.assertEqual(res.status, 200)
+        self.assertIn(b"Tanzir AI Studio", body)
+        self.assertIn("frame-ancestors 'none'", res.getheader("Content-Security-Policy") or "")
+        self.assertEqual(res.getheader("X-Frame-Options"), "DENY")
+
+    def test_api_needs_the_token(self):
+        res, _ = self._get("/api/settings")
+        self.assertEqual(res.status, 403)
+        res, body = self._get("/api/settings", headers={"X-Studio-Token": "test-token"})
+        self.assertEqual(res.status, 200)
+        self.assertIn(b"base_url", body)
+
+    def test_wrong_token_is_refused(self):
+        res, _ = self._get("/api/settings", headers={"X-Studio-Token": "nope"})
+        self.assertEqual(res.status, 403)
 
 
 class MessagesTests(unittest.TestCase):
@@ -228,5 +320,89 @@ class ClientTests(StubServerCase):
         self.assertEqual(distill_skills(self.base, "", "m", {"messages": []}), [])
 
 
+class PullTests(unittest.TestCase):
+    PAGE = (
+        '<nav><a href="https://github.com/mdskills/mdskills">site</a></nav>'
+        '<main><a href="https://github.com/acme/cool-skill">skill repo</a></main>'
+    )
+    SKILL = """---
+name: cool
+description: a test skill
+---
+# Cool skill
+- Always check the return value before using it
+- Never log secrets or tokens
+1. Prefer small functions with one job
+This long prose paragraph keeps going and going and it should be skipped because it reads like a paragraph and ends with a period.
+"""
+
+    def fake_fetch(self, url, limit=pull.MAX_BYTES):
+        if url.startswith("https://skillsllm.com") or url.startswith("https://www.mdskills.ai"):
+            return self.PAGE
+        if url == "https://raw.githubusercontent.com/acme/cool-skill/main/SKILL.md":
+            return self.SKILL
+        raise pull.PullError(f"HTTP 404 for {url}")
+
+    def test_skillsllm_page_resolves_to_rules(self):
+        with mock.patch("studio.pull._fetch", side_effect=self.fake_fetch):
+            out = pull.resolve("https://skillsllm.com/skill/cool-skill")
+        self.assertEqual(out["repo"], "acme/cool-skill")
+        self.assertIn("Always check the return value before using it", out["rules"])
+        self.assertIn("Never log secrets or tokens", out["rules"])
+        self.assertNotIn("This long prose paragraph", " ".join(out["rules"]))
+
+    def test_mdskills_page_resolves(self):
+        with mock.patch("studio.pull._fetch", side_effect=self.fake_fetch):
+            out = pull.resolve("https://www.mdskills.ai/skills/cool-skill")
+        self.assertEqual(out["repo"], "acme/cool-skill")
+
+    def test_github_repo_resolves(self):
+        with mock.patch("studio.pull._fetch", side_effect=self.fake_fetch):
+            out = pull.resolve("https://github.com/acme/cool-skill")
+        self.assertTrue(out["rules"])
+
+    def test_http_is_refused(self):
+        with self.assertRaises(pull.PullError):
+            pull.resolve("http://skillsllm.com/skill/x")
+
+    def test_file_scheme_is_refused(self):
+        with self.assertRaises(pull.PullError):
+            pull._fetch("file:///C:/Windows/win.ini")
+
+    def test_size_cap(self):
+        class FakeResponse:
+            def __init__(self, data):
+                self.data = data
+
+            def read(self, n=-1):
+                return self.data[:n] if n and n > 0 else self.data
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+        with mock.patch("urllib.request.urlopen", return_value=FakeResponse(b"a" * 2048)):
+            with self.assertRaises(pull.PullError):
+                pull._fetch("https://example.com/big.md", limit=1024)
+
+    def test_rules_are_capped_and_deduped(self):
+        text = "\n".join(f"- Rule number {i} should be kept here" for i in range(20))
+        rules = pull.parse_rules(text)
+        self.assertLessEqual(len(rules), pull.MAX_PROPOSALS)
+        self.assertEqual(len(rules), len(set(rules)))
+
+    def test_origin_persists_on_skills(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "skills.json"
+            store = SkillStore(path)
+            store.add("Pulled rule from a directory", source="pulled", origin="https://skillsllm.com/skill/x")
+            again = SkillStore(path).list()[0]
+            self.assertEqual(again["source"], "pulled")
+            self.assertEqual(again["origin"], "https://skillsllm.com/skill/x")
+
+
 if __name__ == "__main__":
     unittest.main()
+

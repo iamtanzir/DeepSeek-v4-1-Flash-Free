@@ -1,4 +1,4 @@
-# Sign the built Tanzir AI Studio executable with an Authenticode
+﻿# Sign the built Tanzir AI Studio executable with an Authenticode
 # code-signing certificate.
 #
 # Why: Windows SmartScreen reads "Publisher" from the signing certificate.
@@ -30,7 +30,7 @@ $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
 $exe = Join-Path $root "desktop\dist\Tanzir AI Studio.exe"
-$subject = "CN=Tanzir Ahmed, O=Tanzir Ahmed, C=BD"
+$subject = "CN=Tanzir Ahmed"
 $keepDir = Join-Path $env:LOCALAPPDATA "TanzirAIStudio\signing"
 
 if ($Verify) {

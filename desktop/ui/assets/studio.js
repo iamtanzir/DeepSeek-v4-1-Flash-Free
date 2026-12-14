@@ -953,10 +953,10 @@ function renderSkills() {
     const wrap = document.createElement("div");
     const text = document.createElement("p");
     text.className = "skill-text";
-    text.textContent = proposal;
+    text.textContent = proposal.text;
     const meta = document.createElement("p");
     meta.className = "skill-meta";
-    meta.textContent = "Proposed by the model · not kept yet";
+    meta.textContent = `${proposal.label || "Proposed"} · not kept yet`;
     wrap.append(text, meta);
 
     const actions = document.createElement("div");
@@ -964,7 +964,7 @@ function renderSkills() {
     actions.append(
       button("Keep", "btn btn-ghost", () => keepSkill(proposal)),
       button("Dismiss", "btn btn-ghost", () => {
-        state.proposals = state.proposals.filter((p) => p !== proposal);
+        state.proposals = state.proposals.filter((p) => p.text !== proposal.text);
         renderSkills();
       })
     );
@@ -996,12 +996,20 @@ function renderSkills() {
     const source = document.createElement("span");
     source.className = "tag";
     source.dataset.source = skill.source;
-    source.textContent = skill.source === "learned" ? "learned" : "taught";
+    source.textContent = skill.source === "learned" ? "learned" : skill.source === "pulled" ? "pulled" : "taught";
     const scope = document.createElement("span");
     scope.textContent = skill.scope === "global" ? "every model" : skill.scope;
     const uses = document.createElement("span");
     uses.textContent = `${skill.uses} use${skill.uses === 1 ? "" : "s"}`;
     meta.append(source, scope, uses);
+    if (skill.origin) {
+      let host = skill.origin;
+      try { host = new URL(skill.origin).hostname; } catch { /* keep the raw string */ }
+      const origin = document.createElement("span");
+      origin.textContent = host;
+      origin.title = skill.origin;
+      meta.append(origin);
+    }
     wrap.append(text, meta);
 
     const actions = document.createElement("div");
@@ -1016,18 +1024,28 @@ function renderSkills() {
   }
 }
 
-async function keepSkill(text, source = "user") {
+async function keepSkill(textOrProposal, source = "user") {
+  const proposal = typeof textOrProposal === "string" ? { text: textOrProposal, source } : textOrProposal;
+  const text = proposal.text;
   const scopeSelect = $("#skill-scope");
-  const scope = source === "learned" ? "global" : scopeSelect && scopeSelect.value === "model" ? activeModel() || "global" : "global";
+  const scope =
+    proposal.source && proposal.source !== "user"
+      ? proposal.scope || "global"
+      : scopeSelect && scopeSelect.value === "model"
+        ? activeModel() || "global"
+        : "global";
   try {
-    const data = await api("/api/skills", { method: "POST", body: { text, scope, source } });
+    const data = await api("/api/skills", {
+      method: "POST",
+      body: { text, scope, source: proposal.source || "user", origin: proposal.origin || "" },
+    });
     state.skills = data.skills;
-    state.proposals = state.proposals.filter((p) => p !== text);
+    state.proposals = state.proposals.filter((p) => p.text !== text);
     renderSkills();
     updateSkillsApplied();
     const input = $("#skill-input");
     if (input) input.value = "";
-    toast("Skill kept. It will shape later answers.", "good");
+    toast("Skill kept. It shapes later answers.", "good");
   } catch (error) {
     toast(error.message, "bad");
   }
@@ -1064,7 +1082,12 @@ async function distill() {
   if (note) note.textContent = "Asking the model what is worth keeping…";
   try {
     const data = await api("/api/skills/distill", { method: "POST", body: { chat_id: state.chat.id } });
-    state.proposals = data.proposals || [];
+    state.proposals = (data.proposals || []).map((text) => ({
+      text,
+      source: "learned",
+      origin: "",
+      label: "Proposed by the model",
+    }));
     renderSkills();
     if (note) note.textContent = state.proposals.length
       ? `${state.proposals.length} proposal${state.proposals.length === 1 ? "" : "s"} below. Keep only what you agree with.`
@@ -1074,6 +1097,37 @@ async function distill() {
     toast(error.message, "bad");
   } finally {
     if (btn) btn.disabled = false;
+  }
+}
+
+async function pullSkill() {
+  const input = $("#pull-input");
+  const url = (input && input.value.trim()) || "";
+  if (!url) {
+    toast("Paste a SkillsLLM, mdskills, GitHub or SKILL.md link first.", "bad");
+    return;
+  }
+  const btn = $("#pull-btn");
+  const note = $("#skills-note");
+  if (btn) { btn.disabled = true; btn.textContent = "Pulling…"; }
+  if (note) note.textContent = "Fetching the skill document (text only, nothing runs)…";
+  try {
+    const data = await api("/api/skills/pull", { method: "POST", body: { url } });
+    state.proposals = (data.rules || []).map((text) => ({
+      text,
+      source: "pulled",
+      origin: data.origin,
+      label: `From ${data.title}`,
+    }));
+    renderSkills();
+    if (note) {
+      note.textContent = `${state.proposals.length} rule${state.proposals.length === 1 ? "" : "s"} from ${data.title}. Keep only what you agree with.`;
+    }
+  } catch (error) {
+    if (note) note.textContent = "";
+    toast(error.message, "bad");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Pull"; }
   }
 }
 
@@ -1201,6 +1255,11 @@ function init() {
   });
 
   $("#distill")?.addEventListener("click", distill);
+
+  $("#pull-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    pullSkill();
+  });
 
   $("#download-all")?.addEventListener("click", () => {
     if (!state.repo) return;

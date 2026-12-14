@@ -1,5 +1,24 @@
 ﻿# Changelog
 
+## [1.4.0] - 2026-12-14
+
+### Added
+- **Skill pull** in Tanzir AI Studio: paste a SkillsLLM page, an mdskills page, a GitHub repository or any public SKILL.md link and the studio fetches the document (Agent Skills format), extracts short rules and offers them for approval. Kept rules are tagged `pulled`, remember their origin and are injected into the next request, so the model uses them in real time.
+- GitHub repositories without a root SKILL.md are searched through the tree API, preferring the path that matches the page slug.
+- `origin` on skills (shown as the source host), and `source: pulled`.
+
+### Security
+- Pulls accept only `https://`, cap documents at 256 KB (directory pages and trees at 2 MB), read text only and never execute bundled scripts.
+- Server: closed browser connections no longer print tracebacks.
+
+## [1.3.3] - 2026-12-14
+
+### Security
+- API key encrypted at rest with Windows DPAPI (`studio/secret.py`); a copied `settings.json` cannot be read on another account or PC. Non-Windows stores an explicit `plain:` value instead of pretending.
+- The studio server now validates the `Host` header (`127.0.0.1`, `localhost`, `::1`) to block DNS-rebinding requests.
+- HTML responses carry a strict Content-Security-Policy, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer`; the public landing page gets the same headers through `site/_headers`.
+- Verified: there is no SQL database in this project (JSON stores only), so no SQL-injection surface; path traversal, token checks and the static file root are covered by tests (32 offline tests total).
+
 ## [1.3.2] - 2026-12-14
 
 ### Added
