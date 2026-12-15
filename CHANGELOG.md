@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## [1.5.1] - 2026-12-15
+
+### Added
+- `docs/FREE-LLM-ROUTER.md` now covers the three linked free-LLM projects honestly: the Free-LLM Router (nejib1/Free-LLM, port 4000, scale updated to its advertised 470+ models / 82 providers, plus its Agent Skill pull URL), FreeLLMAPI (tashfeenahmed/freellmapi, local gateway on port 3001 with a unified dashboard key, monthly free catalog snapshot vs paid same-day updates), and awesome-freellm-apis (open-free-llm-api, 298+ free APIs from 23 providers) as the directory where provider keys come from.
+- Tanzir AI Studio **Connections** gains a FreeLLMAPI preset (`127.0.0.1:3001/v1`); a test result now also lights the matching preset row. Pick one gateway — presets for both exist because they listen on different ports.
+
 ## [1.5.0] - 2026-12-15
 
 ### Added

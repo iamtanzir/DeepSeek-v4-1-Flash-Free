@@ -11,8 +11,10 @@ no telemetry, no background traffic. It can:
   The chat surface opens with a time-based greeting, a composer card with a
   model picker, and recent chats in the side rail;
 - **connections**: a settings panel with presets (Ollama, HIDra, LOREA,
-  Free-LLM Router, custom), a **Test connection** probe against `/models`, and
-  **Connect & save** for the server address, model name and optional API key;
+  Free-LLM Router, FreeLLMAPI, custom), a **Test connection** probe against
+  `/models`, and **Connect & save** for the server address, model name and
+  optional API key. The optional local gateways and the free-API directory
+  behind them are documented in `../docs/FREE-LLM-ROUTER.md`;
 - **learn and keep skills**: explicit rules you teach in a message
   ("always …", "never …", "remember …") are stored, and every later request
   carries them in the system prompt. You can also add, pin, edit or delete

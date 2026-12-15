@@ -1038,8 +1038,19 @@ async function testConnection() {
       status.textContent = data.ok ? `${data.detail}. Save to use it for chat.` : `${data.detail}. Check the address, then test again.`;
       status.dataset.tone = data.ok ? "good" : "warn";
     }
-    const dot = document.querySelector(`[data-preset-dot="custom"]`);
-    if (dot) dot.dataset.state = data.ok ? "live" : "down";
+    const testedBase = (data.base_url || "").replace(/\/+$/, "");
+    const match = $$(".preset").find(
+      (preset) => (preset.dataset.base || "").replace(/\/+$/, "") === testedBase
+    );
+    if (match) {
+      const dot = match.querySelector(".dot");
+      if (dot) dot.dataset.state = data.ok ? "live" : "down";
+      const presetState = match.querySelector(".preset-state");
+      if (presetState) {
+        presetState.dataset.state = data.ok ? "live" : "down";
+        presetState.textContent = data.ok ? "Live" : "Down";
+      }
+    }
     toast(data.ok ? `Connected: ${data.base_url}` : `Not reachable: ${data.detail}`, data.ok ? "good" : "bad");
   } catch (error) {
     if (status) { status.textContent = error.message; status.dataset.tone = "warn"; }

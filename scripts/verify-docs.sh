@@ -105,6 +105,10 @@ grep -qF 'docs/FREE-LLM-ROUTER.md' README.md || fail "README must link docs/FREE
 grep -qF 'irm https://free-llm.com/install.ps1 | iex' docs/FREE-LLM-ROUTER.md || fail "missing Windows install command"
 grep -qF 'http://localhost:4000/v1' docs/FREE-LLM-ROUTER.md || fail "missing router endpoint"
 grep -qiE 'third-party' docs/FREE-LLM-ROUTER.md || fail "router doc must say it is third-party/optional"
+grep -qF 'https://github.com/nejib1/Free-LLM' docs/FREE-LLM-ROUTER.md || fail "router doc must link the nejib1/Free-LLM project"
+grep -qF 'https://github.com/tashfeenahmed/freellmapi' docs/FREE-LLM-ROUTER.md || fail "router doc must link the FreeLLMAPI project"
+grep -qF 'https://github.com/open-free-llm-api/awesome-freellm-apis' docs/FREE-LLM-ROUTER.md || fail "router doc must link the awesome-freellm-apis directory"
+grep -qF '127.0.0.1:3001/v1' desktop/ui/index.html || fail "studio Connections must keep the FreeLLMAPI preset"
 
 # 12. Stack Console stays static, offline and honest.
 grep -qF 'dashboard/README.md' README.md || fail "README must link dashboard/README.md"
