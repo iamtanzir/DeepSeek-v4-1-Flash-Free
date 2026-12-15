@@ -24,7 +24,16 @@ from urllib.parse import parse_qs, urlparse
 
 from . import APP_NAME, APP_VERSION, LICENSE, PUBLISHER
 from .catalog import CATALOG, QUICK_REPOS
-from .chat import ChatError, ChatStore, SettingsStore, build_messages, chat_completion, distill_skills, learn_from_turn
+from .chat import (
+    ChatError,
+    ChatStore,
+    SettingsStore,
+    build_messages,
+    chat_completion,
+    distill_skills,
+    learn_from_turn,
+    test_endpoint,
+)
 from .hf import HfError, JobManager, inspect_repo
 from .machine import data_dir, models_dir, snapshot
 from .pull import PullError, resolve as resolve_skill
@@ -235,6 +244,18 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"settings": self.server.settings.update(data)})
             except ChatError as exc:
                 self._error(str(exc))
+            return
+
+        if parsed.path == "/api/settings/test":
+            saved = self.server.settings.raw()
+            base = str(data.get("base_url") or saved["base_url"])
+            typed_key = str(data.get("api_key") or "").strip()
+            try:
+                result = test_endpoint(base, typed_key or saved["api_key"])
+            except ChatError as exc:
+                self._error(str(exc))
+                return
+            self._json({**result, "base_url": base.rstrip("/")})
             return
 
         if parsed.path == "/api/skills":

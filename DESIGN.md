@@ -146,6 +146,13 @@ vibrant 3D glass reference. No markup, code, copy, asset, palette or layout was
 taken from that reference, and its address is deliberately not stored in this
 repository.
 
+**Desktop studio surfaces:** Tanzir AI Studio reuses these tokens. Its chat
+surface is a centred column — time-based greeting, starter actions on an empty
+chat, and a composer card (28px radius, model picker and skills switch in its
+bottom bar) — with recent chats in the side rail. The Connections section is a
+two-column preset list plus address/model/API-key form with a tested-before-save
+probe; no preset invents a live state, and lamps still start unknown.
+
 ## Colors
 
 The page is one continuous light field: a dark violet ground with four radial
@@ -201,6 +208,9 @@ Rules:
   glossy orbs) triggers the `dark-glow` / `radial-halo` heuristics by design.
   They are `aria-hidden` atmosphere, never text or controls, and nothing is
   layered on top of a reading. The same layer is used by the desktop studio.
+  The studio composer (one form: message field, model picker, send) sits inside
+  the chat panel and triggers `nested-cards`; it is a single control bar with a
+  flat scrim, not nested content cards, so that finding is accepted too.
 
 ## Typography
 

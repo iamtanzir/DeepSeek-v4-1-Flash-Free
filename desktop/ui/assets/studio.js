@@ -37,6 +37,7 @@ const state = {
   chat: null,
   proposals: [],
   sending: false,
+  testModels: [],
 };
 
 /* ----------------------------- utilities ----------------------------- */
@@ -687,6 +688,16 @@ async function loadStatus() {
       }
     }
 
+    updateChatSub();
+    markPreset();
+    rebuildModelPicker();
+    const keyInput = $("#api-key");
+    if (keyInput && state.settings) {
+      keyInput.placeholder = state.settings.api_key === "set"
+        ? "Saved on this PC — type to replace it"
+        : "Local servers usually need none";
+    }
+
     const version = $("#app-version");
     if (version) version.textContent = `${data.app.name} v${data.app.version} · ${data.app.license}`;
 
@@ -717,11 +728,19 @@ async function probe() {
     const data = await api("/api/health");
     for (const item of data.endpoints) {
       const lamp = document.querySelector(`.lamp[data-lamp="${item.key}"]`);
-      if (!lamp) continue;
-      const dot = lamp.querySelector(".dot");
       const stateName = item.state === "live" ? "live" : "down";
-      dot.dataset.state = stateName;
-      lamp.title = item.detail;
+      if (lamp) {
+        const dot = lamp.querySelector(".dot");
+        dot.dataset.state = stateName;
+        lamp.title = item.detail;
+      }
+      const presetDot = document.querySelector(`[data-preset-dot="${item.key}"]`);
+      if (presetDot) presetDot.dataset.state = stateName;
+      const presetState = document.querySelector(`[data-preset-state="${item.key}"]`);
+      if (presetState) {
+        presetState.dataset.state = stateName;
+        presetState.textContent = item.state === "live" ? "Live" : "Down";
+      }
     }
     const live = data.endpoints.filter((item) => item.state === "live").length;
     toast(
@@ -748,11 +767,15 @@ function renderChat() {
   log.textContent = "";
 
   const messages = (state.chat && state.chat.messages) || [];
+  const section = $("#chat");
+  if (section) section.dataset.empty = String(!messages.length);
+  const starters = $("#starters");
+  if (starters) starters.hidden = Boolean(messages.length);
+
   if (!messages.length) {
     const empty = document.createElement("p");
     empty.className = "msg-empty";
-    empty.textContent =
-      "No messages yet. Ask something, or teach a rule (“always …”, “never …”, “remember …”) and it lands in Skills.";
+    empty.textContent = "Your conversation will appear here. Teach a rule with “always …” and it lands in Skills.";
     log.append(empty);
     return;
   }
@@ -801,16 +824,16 @@ async function openChat(chatId) {
 }
 
 function renderRecents() {
-  const box = $("#chat-list");
-  if (!box) return;
-  box.textContent = "";
+  const boxes = [$("#chat-list"), $("#chat-list-mobile")].filter(Boolean);
+  if (!boxes.length) return;
   const items = state.chats.slice(0, 8);
-  if (!items.length) {
-    box.hidden = true;
-    return;
+  const mobileCollapsed = $("#toggle-recents")?.getAttribute("aria-expanded") === "false";
+  for (const box of boxes) {
+    box.textContent = "";
+    box.hidden = !items.length || (box.id === "chat-list-mobile" && mobileCollapsed);
   }
-  box.hidden = $("#toggle-recents")?.getAttribute("aria-expanded") === "false";
-  for (const chat of items) {
+  if (!items.length) return;
+  const makeRow = (chat) => {
     const row = document.createElement("div");
     row.className = "recent";
     if (state.chat && chat.id === state.chat.id) row.setAttribute("aria-current", "true");
@@ -837,7 +860,10 @@ function renderRecents() {
     del.addEventListener("click", () => deleteChat(chat.id));
 
     row.append(open, del);
-    box.append(row);
+    return row;
+  };
+  for (const box of boxes) {
+    for (const chat of items) box.append(makeRow(chat));
   }
 }
 
@@ -923,18 +949,149 @@ async function sendChat(text) {
   }
 }
 
+function setGreeting() {
+  const el = $("#greet");
+  if (!el) return;
+  const hour = new Date().getHours();
+  const part = hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  el.textContent = `${part}, Tanzir`;
+}
+
+function updateChatSub() {
+  const el = $("#chat-sub");
+  const link = $("#chat-conn-link");
+  if (!el) return;
+  const settings = state.settings;
+  if (!settings) {
+    el.textContent = "Reading the saved connection…";
+    return;
+  }
+  let host = settings.base_url || "";
+  try { host = new URL(settings.base_url).host; } catch { /* keep the raw address */ }
+  el.textContent = `${settings.model} · ${host}`;
+  if (link) link.textContent = host ? `Connected · ${host}` : "Connections";
+}
+
+function rebuildModelPicker() {
+  const picker = $("#model-picker");
+  if (!picker) return;
+  const current = activeModel();
+  const names = [];
+  const seen = new Set();
+  const add = (name) => {
+    const clean = String(name || "").trim();
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    names.push(clean);
+  };
+  add(current);
+  for (const name of state.testModels || []) add(name);
+  for (const item of (state.machine && state.machine.ollama) || []) add(item.name);
+  if (state.settings) add(state.settings.model);
+
+  picker.textContent = "";
+  for (const name of names) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    picker.append(option);
+  }
+  if (current) picker.value = current;
+}
+
+function markPreset() {
+  const base = $("#base-url");
+  const value = base ? base.value.trim().replace(/\/+$/, "") : "";
+  for (const preset of $$(".preset")) {
+    const presetBase = (preset.dataset.base || "").replace(/\/+$/, "");
+    const active = Boolean(presetBase) && presetBase === value;
+    preset.setAttribute("aria-pressed", String(active));
+  }
+}
+
+async function testConnection() {
+  const base = $("#base-url");
+  const keyInput = $("#api-key");
+  const status = $("#conn-status");
+  const btn = $("#test-conn");
+  const typedKey = keyInput && keyInput.value.trim() ? keyInput.value.trim() : undefined;
+  if (btn) btn.disabled = true;
+  if (status) { status.textContent = "Testing…"; status.dataset.tone = ""; }
+  try {
+    const data = await api("/api/settings/test", {
+      method: "POST",
+      body: { base_url: base ? base.value : undefined, api_key: typedKey },
+    });
+    if (data.models && data.models.length) {
+      state.testModels = data.models;
+      const names = $("#model-names");
+      if (names) {
+        for (const name of state.testModels) {
+          const option = document.createElement("option");
+          option.value = name;
+          names.append(option);
+        }
+      }
+      rebuildModelPicker();
+    }
+    if (status) {
+      status.textContent = data.ok ? `${data.detail}. Save to use it for chat.` : `${data.detail}. Check the address, then test again.`;
+      status.dataset.tone = data.ok ? "good" : "warn";
+    }
+    const dot = document.querySelector(`[data-preset-dot="custom"]`);
+    if (dot) dot.dataset.state = data.ok ? "live" : "down";
+    toast(data.ok ? `Connected: ${data.base_url}` : `Not reachable: ${data.detail}`, data.ok ? "good" : "bad");
+  } catch (error) {
+    if (status) { status.textContent = error.message; status.dataset.tone = "warn"; }
+    toast(error.message, "bad");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 async function saveSettings() {
   const base = $("#base-url");
   const model = $("#chat-model");
+  const keyInput = $("#api-key");
+  const typedKey = keyInput && keyInput.value.trim() ? keyInput.value.trim() : undefined;
   try {
     const data = await api("/api/settings", {
       method: "POST",
-      body: { base_url: base ? base.value : undefined, model: model ? model.value : undefined },
+      body: {
+        base_url: base ? base.value : undefined,
+        model: model ? model.value : undefined,
+        api_key: typedKey,
+      },
     });
     state.settings = data.settings;
     if (base) base.value = data.settings.base_url;
     if (model) model.value = data.settings.model;
+    if (keyInput) {
+      keyInput.value = "";
+      keyInput.placeholder = data.settings.api_key === "set"
+        ? "Saved on this PC — type to replace it"
+        : "Local servers usually need none";
+    }
+    updateChatSub();
+    markPreset();
+    rebuildModelPicker();
+    const status = $("#conn-status");
+    if (status) { status.textContent = `Saved: ${data.settings.model} at ${data.settings.base_url}`; status.dataset.tone = ""; }
     toast(`Chat will use ${data.settings.model} at ${data.settings.base_url}`, "good");
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+async function startNewChat() {
+  try {
+    const data = await api("/api/chats", { method: "POST", body: {} });
+    state.chat = data.chat;
+    state.chats = [data.chat, ...state.chats];
+    renderChat();
+    renderRecents();
+    setChatStatus("New chat started.");
+    $("#chat-input")?.focus();
   } catch (error) {
     toast(error.message, "bad");
   }
@@ -1216,38 +1373,90 @@ function init() {
     sendChat($("#chat-input").value);
   });
 
+  setGreeting();
+
   $("#chat-input")?.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    const send = event.key === "Enter" && !event.shiftKey;
+    if (send || (event.key === "Enter" && (event.ctrlKey || event.metaKey))) {
       event.preventDefault();
       sendChat($("#chat-input").value);
     }
   });
 
-  $("#save-settings")?.addEventListener("click", saveSettings);
+  $("#conn-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveSettings();
+  });
+  $("#test-conn")?.addEventListener("click", testConnection);
+  $("#base-url")?.addEventListener("input", markPreset);
+
+  for (const preset of $$(".preset")) {
+    preset.addEventListener("click", () => {
+      const base = $("#base-url");
+      const model = $("#chat-model");
+      if (preset.dataset.base && base) base.value = preset.dataset.base;
+      if (preset.dataset.model && model) model.value = preset.dataset.model;
+      if (preset.dataset.preset === "ollama" && model) {
+        const names = ((state.machine && state.machine.ollama) || []).map((item) => item.name).filter(Boolean);
+        if (names.length && !names.includes(model.value.trim())) model.value = names[0];
+        else if (!names.length && model.value.trim() === "auto") model.value = "deepseek-r1:8b";
+      }
+      markPreset();
+      rebuildModelPicker();
+      updateSkillsApplied();
+      const status = $("#conn-status");
+      if (status) status.textContent = "Preset filled in. Test it, then Connect & save.";
+      if (preset.dataset.preset === "custom") base?.focus();
+      else if (preset.dataset.preset === "router") model?.focus();
+    });
+  }
+
+  $("#model-picker")?.addEventListener("change", async (event) => {
+    const model = $("#chat-model");
+    if (model) model.value = event.target.value;
+    updateSkillsApplied();
+    await saveSettings();
+  });
+
+  for (const starter of $$(".starter")) {
+    starter.addEventListener("click", () => {
+      const action = starter.dataset.action;
+      if (action === "machine") {
+        document.getElementById("machine")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (action === "probe") {
+        probe();
+      } else if (action === "teach") {
+        const input = $("#chat-input");
+        if (input) {
+          input.value = "always ";
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
+      }
+    });
+  }
 
   $("#use-skills")?.addEventListener("change", updateSkillsApplied);
-  $("#chat-model")?.addEventListener("input", updateSkillsApplied);
+  $("#chat-model")?.addEventListener("input", () => {
+    const picker = $("#model-picker");
+    const value = $("#chat-model")?.value.trim() || "";
+    if (picker && value && [...picker.options].some((option) => option.value === value)) {
+      picker.value = value;
+    }
+    updateSkillsApplied();
+  });
 
   $("#toggle-recents")?.addEventListener("click", (event) => {
     const button = event.currentTarget;
     const open = button.getAttribute("aria-expanded") !== "false";
     button.setAttribute("aria-expanded", String(!open));
-    const list = $("#chat-list");
+    const list = $("#chat-list-mobile");
     if (list) list.hidden = open;
   });
 
-  $("#new-chat")?.addEventListener("click", async () => {
-    try {
-      const data = await api("/api/chats", { method: "POST", body: {} });
-      state.chat = data.chat;
-      state.chats = [data.chat, ...state.chats];
-      renderChat();
-      renderRecents();
-      setChatStatus("New chat started.");
-    } catch (error) {
-      toast(error.message, "bad");
-    }
-  });
+  for (const btn of $$(".js-new-chat")) {
+    btn.addEventListener("click", startNewChat);
+  }
 
   $("#skill-form")?.addEventListener("submit", (event) => {
     event.preventDefault();

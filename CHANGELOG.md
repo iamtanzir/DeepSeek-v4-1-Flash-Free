@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## [1.5.0] - 2026-12-15
+
+### Added
+- Tanzir AI Studio chat surface reshaped after the owner's reference screenshots (original code and styling, Chrome Aurora tokens kept): time-based greeting ("Good morning, Tanzir" and the other dayparts), a centred composer card with a model picker populated from the local registry, starter actions on an empty chat, and recent chats in the side rail (a collapsible copy on narrow screens).
+- **Connections** section in the studio: presets for Ollama, HIDra, LOREA, the Free-LLM Router (`auto`) and a custom OpenAI-compatible address, plus a **Test connection** probe (`POST /api/settings/test` against `/models`) that lists the server's models without saving anything. **Connect & save** stores the address, model and optional API key (DPAPI-encrypted, unchanged).
+
 ## [1.4.1] - 2026-12-14
 
 ### Changed

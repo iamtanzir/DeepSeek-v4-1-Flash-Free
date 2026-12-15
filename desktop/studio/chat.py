@@ -243,6 +243,43 @@ def chat_completion(base_url: str, api_key: str, model: str, messages: list[dict
         raise ChatError("The model server answered without a message.") from exc
 
 
+def test_endpoint(base_url: str, api_key: str, timeout: float = 4.0) -> dict:
+    """Probe {base}/models without saving anything or sending a chat."""
+    base = str(base_url or "").strip().rstrip("/")
+    if not re.match(r"^https?://[^\s]+$", base):
+        raise ChatError("The server address must start with http:// or https://.")
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    started = time.perf_counter()
+    try:
+        with urllib.request.urlopen(
+            urllib.request.Request(base + "/models", headers=headers), timeout=timeout
+        ) as res:
+            data = json.loads(res.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:
+        ms = int((time.perf_counter() - started) * 1000)
+        return {"ok": False, "ms": ms, "models": [], "detail": f"Answered HTTP {exc.code} · {ms} ms"}
+    except (urllib.error.URLError, TimeoutError, OSError):
+        ms = int((time.perf_counter() - started) * 1000)
+        return {"ok": False, "ms": ms, "models": [], "detail": f"Unreachable · {ms} ms"}
+    except ValueError:
+        ms = int((time.perf_counter() - started) * 1000)
+        return {"ok": False, "ms": ms, "models": [], "detail": f"Answered with invalid JSON · {ms} ms"}
+    ms = int((time.perf_counter() - started) * 1000)
+    models = [
+        str(item.get("id"))
+        for item in (data.get("data") or [])
+        if isinstance(item, dict) and item.get("id")
+    ][:20]
+    return {
+        "ok": True,
+        "ms": ms,
+        "models": models,
+        "detail": f"Live · {ms} ms · {len(models)} model{'' if len(models) == 1 else 's'}",
+    }
+
+
 def build_messages(chat: dict, skills: list[dict], settings: dict, user_text: str) -> list[dict]:
     system = BASE_SYSTEM
     if settings.get("system_extra"):

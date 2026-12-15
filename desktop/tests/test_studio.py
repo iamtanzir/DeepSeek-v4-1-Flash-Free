@@ -28,6 +28,7 @@ from studio.chat import (  # noqa: E402
     build_messages,
     chat_completion,
     distill_skills,
+    test_endpoint,
 )
 from studio import pull
 from studio.secret import PLAIN_PREFIX, protect, unprotect  # noqa: E402
@@ -42,6 +43,15 @@ class StubModel(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):  # keep the test output quiet
         pass
+
+    def do_GET(self):  # noqa: N802
+        StubModel.seen.append({"auth": self.headers.get("Authorization"), "body": None})
+        payload = json.dumps({"data": [{"id": "stub-model-a"}, {"id": "stub-model-b"}]}).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
 
     def do_POST(self):  # noqa: N802
         length = int(self.headers.get("Content-Length") or 0)
@@ -318,6 +328,21 @@ class ClientTests(StubServerCase):
 
     def test_distill_empty_chat(self):
         self.assertEqual(distill_skills(self.base, "", "m", {"messages": []}), [])
+
+    def test_endpoint_lists_models(self):
+        result = test_endpoint(self.base, "key-9")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["models"], ["stub-model-a", "stub-model-b"])
+        self.assertEqual(StubModel.seen[0]["auth"], "Bearer key-9")
+
+    def test_endpoint_unreachable_is_not_an_exception(self):
+        result = test_endpoint("http://127.0.0.1:9/v1", "", timeout=2)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["models"], [])
+
+    def test_endpoint_rejects_bad_address(self):
+        with self.assertRaises(ChatError):
+            test_endpoint("ftp://127.0.0.1:9/v1", "")
 
 
 class PullTests(unittest.TestCase):

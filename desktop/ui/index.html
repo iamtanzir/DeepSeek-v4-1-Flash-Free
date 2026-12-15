@@ -41,12 +41,20 @@
 
     <nav class="nav" aria-label="Studio sections">
       <a href="#chat" class="nav-link" aria-current="true"><span class="nav-idx">01</span><span class="nav-full">Chat</span><span class="nav-short">Chat</span></a>
-      <a href="#machine" class="nav-link"><span class="nav-idx">02</span><span class="nav-full">Machine</span><span class="nav-short">PC</span></a>
-      <a href="#models" class="nav-link"><span class="nav-idx">03</span><span class="nav-full">Models</span><span class="nav-short">Models</span></a>
-      <a href="#skills" class="nav-link"><span class="nav-idx">04</span><span class="nav-full">Skills</span><span class="nav-short">Skills</span></a>
-      <a href="#library" class="nav-link"><span class="nav-idx">05</span><span class="nav-full">Weight library</span><span class="nav-short">Files</span></a>
-      <a href="#transfers" class="nav-link"><span class="nav-idx">06</span><span class="nav-full">Transfers</span><span class="nav-short">Jobs</span></a>
+      <a href="#connections" class="nav-link"><span class="nav-idx">02</span><span class="nav-full">Connections</span><span class="nav-short">Links</span></a>
+      <a href="#machine" class="nav-link"><span class="nav-idx">03</span><span class="nav-full">Machine</span><span class="nav-short">PC</span></a>
+      <a href="#models" class="nav-link"><span class="nav-idx">04</span><span class="nav-full">Models</span><span class="nav-short">Models</span></a>
+      <a href="#skills" class="nav-link"><span class="nav-idx">05</span><span class="nav-full">Skills</span><span class="nav-short">Skills</span></a>
+      <a href="#library" class="nav-link"><span class="nav-idx">06</span><span class="nav-full">Weight library</span><span class="nav-short">Files</span></a>
+      <a href="#transfers" class="nav-link"><span class="nav-idx">07</span><span class="nav-full">Transfers</span><span class="nav-short">Jobs</span></a>
     </nav>
+
+    <button class="btn btn-solid rail-new js-new-chat" type="button">New chat</button>
+
+    <div class="rail-recents">
+      <p class="rail-recents-label" id="rail-recents-label">Recent chats</p>
+      <div class="recents recents-rail" id="chat-list" aria-label="Recent chats"></div>
+    </div>
 
     <div class="rail-foot">
       <p class="rail-note">Runs on this PC. Weights land in your own folder, and nothing is uploaded.</p>
@@ -98,45 +106,126 @@
       </p>
     </noscript>
 
-    <section id="chat" class="section" aria-labelledby="chat-label">
+    <section id="chat" class="section" data-empty="true" aria-labelledby="chat-label">
       <div class="section-head">
         <h2 id="chat-label" class="label">Chat</h2>
-        <p class="section-note" id="chat-note">Talks to any OpenAI-compatible model server on this machine.</p>
+        <a class="conn-chip mono" href="#connections" id="chat-conn-link">Connections</a>
       </div>
 
-      <div class="toolbar">
-        <div class="field" style="flex: 1 1 320px;">
-          <input id="base-url" type="text" aria-label="Model server address" spellcheck="false" placeholder="http://127.0.0.1:11434/v1" />
-          <span class="field-hint">/v1</span>
-        </div>
-        <div class="field" style="flex: 0 1 230px;">
-          <input id="chat-model" type="text" aria-label="Model name" spellcheck="false" placeholder="model name" list="model-names" />
-          <datalist id="model-names"></datalist>
-        </div>
-        <button class="btn btn-ghost" type="button" id="save-settings">Connect</button>
-        <button class="btn btn-ghost" type="button" id="new-chat">New chat</button>
+      <div class="chat-hero">
+        <p class="greet" id="greet">Hello, Tanzir</p>
+        <p class="chat-sub mono" id="chat-sub" role="status" aria-live="polite">Reading the saved connection…</p>
       </div>
-
-      <div class="chat-tools">
-        <label class="switch">
-          <input type="checkbox" id="use-skills" checked />
-          <span>Use skills</span>
-        </label>
-        <p class="probe-note" id="skills-applied" role="status" aria-live="polite"></p>
-        <button class="btn btn-ghost btn-small" type="button" id="toggle-recents" aria-expanded="true" aria-controls="chat-list">Recent chats</button>
-      </div>
-
-      <div class="recents" id="chat-list" aria-label="Recent chats"></div>
 
       <div class="chat-log" id="chat-log" aria-live="polite"></div>
 
-      <form class="chat-form" id="chat-form">
-        <div class="field">
-          <textarea id="chat-input" rows="3" aria-label="Message" placeholder="Ask anything. Teach it: “always …”, “never …”, “remember …”."></textarea>
+      <div class="starters" id="starters">
+        <button class="starter" type="button" data-action="machine">
+          <strong>Measure this machine</strong>
+          <span>RAM, disk and what fits here</span>
+        </button>
+        <button class="starter" type="button" data-action="probe">
+          <strong>Probe endpoints</strong>
+          <span>Ollama · HIDra · LOREA · n8n</span>
+        </button>
+        <button class="starter" type="button" data-action="teach">
+          <strong>Teach a rule</strong>
+          <span>Start a message with “always …”</span>
+        </button>
+      </div>
+
+      <form class="composer" id="chat-form">
+        <label class="sr-only" for="chat-input">Message</label>
+        <textarea id="chat-input" rows="3" placeholder="Message your local model… Enter to send, Shift+Enter for a new line."></textarea>
+        <div class="composer-bar">
+          <label class="picker">
+            <span class="sr-only">Model</span>
+            <select id="model-picker" aria-label="Model"></select>
+          </label>
+          <button class="btn btn-ghost btn-small js-new-chat" type="button" id="new-chat">New chat</button>
+          <span class="toolbar-spacer"></span>
+          <label class="switch">
+            <input type="checkbox" id="use-skills" checked />
+            <span>Use skills</span>
+          </label>
+          <button class="btn btn-solid" type="submit" id="send">Send</button>
         </div>
-        <button class="btn btn-solid" type="submit" id="send">Send</button>
       </form>
       <p class="probe-note" id="chat-status" role="status" aria-live="polite"></p>
+
+      <div class="chat-tools">
+        <button class="btn btn-ghost btn-small recents-toggle" type="button" id="toggle-recents" aria-expanded="true" aria-controls="chat-list-mobile">Recent chats</button>
+        <p class="probe-note" id="skills-applied" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="recents recents-mobile" id="chat-list-mobile" aria-label="Recent chats"></div>
+    </section>
+
+    <section id="connections" class="section" aria-labelledby="connections-label">
+      <div class="section-head">
+        <h2 id="connections-label" class="label">Connections</h2>
+        <p class="section-note">Point chat at a server already running on this machine, test it, then save.</p>
+      </div>
+
+      <div class="conn-grid">
+        <div class="presets" role="group" aria-label="Model server presets">
+          <button class="preset" type="button" data-preset="ollama" data-base="http://127.0.0.1:11434/v1" data-lamp="ollama" aria-pressed="false">
+            <span class="dot" data-state="unknown" data-preset-dot="ollama"></span>
+            <span class="preset-main"><strong>Ollama</strong><small class="mono">127.0.0.1:11434/v1 · local registry</small></span>
+            <span class="preset-state mono" data-preset-state="ollama">Not checked</span>
+          </button>
+          <button class="preset" type="button" data-preset="hidra" data-base="http://127.0.0.1:8081/v1" data-lamp="hidra" aria-pressed="false">
+            <span class="dot" data-state="unknown" data-preset-dot="hidra"></span>
+            <span class="preset-main"><strong>HIDra</strong><small class="mono">127.0.0.1:8081/v1 · authorized use only</small></span>
+            <span class="preset-state mono" data-preset-state="hidra">Not checked</span>
+          </button>
+          <button class="preset" type="button" data-preset="lorea" data-base="http://127.0.0.1:8080/v1" data-lamp="lorea" aria-pressed="false">
+            <span class="dot" data-state="unknown" data-preset-dot="lorea"></span>
+            <span class="preset-main"><strong>LOREA</strong><small class="mono">127.0.0.1:8080/v1 · authorized use only</small></span>
+            <span class="preset-state mono" data-preset-state="lorea">Not checked</span>
+          </button>
+          <button class="preset" type="button" data-preset="router" data-base="http://127.0.0.1:4000/v1" data-model="auto" aria-pressed="false">
+            <span class="dot" data-state="unknown" data-preset-dot="router"></span>
+            <span class="preset-main"><strong>Free-LLM Router</strong><small class="mono">127.0.0.1:4000/v1 · model auto</small></span>
+            <span class="preset-state mono" data-preset-state="router">Not checked</span>
+          </button>
+          <button class="preset" type="button" data-preset="custom" aria-pressed="false">
+            <span class="dot" data-state="unknown" data-preset-dot="custom"></span>
+            <span class="preset-main"><strong>Custom endpoint</strong><small class="mono">any OpenAI-compatible /v1 address</small></span>
+            <span class="preset-state mono" data-preset-state="custom">Type an address</span>
+          </button>
+          <p class="fineprint">A preset only fills the address and model fields. Nothing here starts or stops a server.</p>
+        </div>
+
+        <form class="conn-form" id="conn-form" autocomplete="off">
+          <label class="conn-field">
+            <span>Server address</span>
+            <span class="field">
+              <input id="base-url" type="text" spellcheck="false" placeholder="http://127.0.0.1:11434/v1" />
+              <span class="field-hint">/v1</span>
+            </span>
+          </label>
+          <label class="conn-field">
+            <span>Model name</span>
+            <span class="field">
+              <input id="chat-model" type="text" spellcheck="false" placeholder="model name" list="model-names" />
+            </span>
+          </label>
+          <datalist id="model-names"></datalist>
+          <label class="conn-field">
+            <span>API key <small>(optional — encrypted on this PC)</small></span>
+            <span class="field">
+              <input id="api-key" type="password" placeholder="Local servers usually need none" autocomplete="off" />
+            </span>
+          </label>
+          <div class="toolbar">
+            <button class="btn btn-ghost" type="button" id="test-conn">Test connection</button>
+            <button class="btn btn-solid" type="submit" id="save-settings">Connect &amp; save</button>
+          </div>
+          <p class="probe-note" id="conn-status" role="status" aria-live="polite">Not tested yet.</p>
+          <p class="fineprint">The key is stored encrypted (Windows DPAPI) and is only sent to the address above. Leave it blank to keep the saved key.</p>
+        </form>
+      </div>
     </section>
 
     <section id="machine" class="section" aria-labelledby="machine-label">
