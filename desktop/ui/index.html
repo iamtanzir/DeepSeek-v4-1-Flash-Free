@@ -262,6 +262,20 @@
         <a class="text-link" href="#models">See the table</a>
       </div>
 
+      <div class="setup-block">
+        <div class="section-head">
+          <h2 class="label">Setup check</h2>
+          <p class="section-note">Prerequisites read live on this PC — nothing is installed or changed.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-ghost" type="button" id="setup-btn">Run setup check</button>
+          <p class="probe-note" id="setup-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="setup-list" id="setup-list" aria-label="Setup check results">
+          <p class="empty">Not run yet. It checks the Python runtime, WebView2, Git, Windows long paths, disk, the data folder and the GPU.</p>
+        </div>
+      </div>
+
       <div class="toolbar">
         <div class="field" style="flex: 1 1 320px;">
           <span class="mono" aria-hidden="true">$</span>

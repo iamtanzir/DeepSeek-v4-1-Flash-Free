@@ -719,6 +719,55 @@ async function loadStatus() {
   }
 }
 
+const SETUP_STATE_WORD = { ok: "Ready", warn: "Check", missing: "Missing" };
+
+function renderSetup(data) {
+  const list = $("#setup-list");
+  const status = $("#setup-status");
+  if (!list) return;
+  list.textContent = "";
+  for (const item of data.checks || []) {
+    const row = document.createElement("div");
+    row.className = "setup-row";
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.dataset.state = item.state;
+    dot.setAttribute("aria-hidden", "true");
+    const main = document.createElement("span");
+    main.className = "setup-main";
+    const label = document.createElement("strong");
+    label.textContent = item.label;
+    const detail = document.createElement("small");
+    detail.textContent = item.detail;
+    main.append(label, detail);
+    const state = document.createElement("span");
+    state.className = "setup-state";
+    state.dataset.state = item.state;
+    state.textContent = SETUP_STATE_WORD[item.state] || item.state;
+    row.append(dot, main, state);
+    list.append(row);
+  }
+  if (status) {
+    status.textContent = `${data.ready} of ${data.total} ready. Warnings here are optional on most PCs — the studio still runs.`;
+    status.dataset.tone = data.ready === data.total ? "good" : "";
+  }
+}
+
+async function runSetup() {
+  const btn = $("#setup-btn");
+  const status = $("#setup-status");
+  if (btn) btn.disabled = true;
+  if (status) { status.textContent = "Checking this PC…"; status.dataset.tone = ""; }
+  try {
+    renderSetup(await api("/api/setup"));
+  } catch (error) {
+    if (status) { status.textContent = error.message; status.dataset.tone = "warn"; }
+    toast(error.message, "bad");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 async function probe() {
   const btn = $("#probe");
   if (btn) btn.disabled = true;
@@ -1381,6 +1430,7 @@ function init() {
   });
 
   $("#probe")?.addEventListener("click", probe);
+  $("#setup-btn")?.addEventListener("click", runSetup);
   $("#reveal")?.addEventListener("click", reveal);
   $("#reveal-2")?.addEventListener("click", reveal);
 
@@ -1529,6 +1579,7 @@ function init() {
   loadStatus().then(() => {
     probe();
     refreshJobs();
+    runSetup();
   });
 }
 

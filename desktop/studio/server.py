@@ -35,7 +35,7 @@ from .chat import (
     test_endpoint,
 )
 from .hf import HfError, JobManager, inspect_repo
-from .machine import data_dir, models_dir, snapshot
+from .machine import data_dir, models_dir, setup_checks, snapshot
 from .pull import PullError, resolve as resolve_skill
 from .skills import SkillError, SkillStore
 
@@ -364,6 +364,10 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if path == "/api/health":
             self._json({"endpoints": probe_all(), "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
+            return
+
+        if path == "/api/setup":
+            self._json({**setup_checks(), "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
             return
 
         if path == "/api/catalog":

@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## [1.6.1] - 2026-12-15
+
+### Added
+- **Setup check** in Tanzir AI Studio's Machine view (`GET /api/setup`): live prerequisite diagnostics — Python runtime, WebView2 runtime, Git, Windows long paths, disk at the model folder, studio data folder writability, and NVIDIA GPU presence — each row measured on this PC with an honest Ready/Check state. Nothing is installed or changed. Pattern studied from the reference app's installer diagnostics; implementation is original stdlib code.
+
 ## [1.6.0] - 2026-12-15
 
 ### Changed

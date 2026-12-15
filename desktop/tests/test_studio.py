@@ -31,6 +31,7 @@ from studio.chat import (  # noqa: E402
     test_endpoint,
 )
 from studio import pull
+from studio.machine import setup_checks  # noqa: E402
 from studio.secret import PLAIN_PREFIX, protect, unprotect  # noqa: E402
 from studio.skills import SkillError, SkillStore, extract_skills, prompt_block  # noqa: E402
 
@@ -291,6 +292,21 @@ class ServerSecurityTests(unittest.TestCase):
     def test_wrong_token_is_refused(self):
         res, _ = self._get("/api/settings", headers={"X-Studio-Token": "nope"})
         self.assertEqual(res.status, 403)
+
+
+class SetupCheckTests(unittest.TestCase):
+    def test_quick_checks_shape(self):
+        result = setup_checks(quick=True)
+        keys = [item["key"] for item in result["checks"]]
+        self.assertEqual(
+            keys,
+            ["python", "webview2", "git", "long_paths", "disk", "data_dir", "gpu"],
+        )
+        for item in result["checks"]:
+            self.assertIn(item["state"], {"ok", "warn", "missing"})
+            self.assertTrue(item["detail"])
+        self.assertEqual(result["total"], len(result["checks"]))
+        self.assertLessEqual(result["ready"], result["total"])
 
 
 class MessagesTests(unittest.TestCase):
