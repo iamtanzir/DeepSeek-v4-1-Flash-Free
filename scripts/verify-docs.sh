@@ -152,7 +152,9 @@ for f in \
   site/_headers \
   wrangler.jsonc \
   scripts/build-site.ps1 \
-  scripts/sign-exe.ps1
+  scripts/sign-exe.ps1 \
+  scripts/release.ps1 \
+  .github/workflows/studio-tests.yml
 do
   [ -f "$f" ] || fail "missing required file: $f"
 done
@@ -188,5 +190,15 @@ fi
 if grep -rn 'unslothai' --include='*.md' --include='*.py' --include='*.js' --include='*.html' --include='*.css' --include='*.json' --include='*.jsonc' --include='*.spec' --include='*.txt' --include='*.ps1' desktop site README.md CHANGELOG.md ; then
   fail "do not store the unslothai repository URL in this project"
 fi
+
+# 14. One version everywhere: app, exe resource and changelog must agree.
+app_ver="$(sed -nE 's/^APP_VERSION = "([^"]+)".*/\1/p' desktop/studio/__init__.py)"
+[ -n "$app_ver" ] || fail "APP_VERSION missing in desktop/studio/__init__.py"
+grep -qF "StringStruct('FileVersion', '$app_ver')" desktop/version_info.txt || fail "version_info.txt FileVersion must match APP_VERSION ($app_ver)"
+grep -qF "StringStruct('ProductVersion', '$app_ver')" desktop/version_info.txt || fail "version_info.txt ProductVersion must match APP_VERSION ($app_ver)"
+ver_tuple="$(printf '%s' "$app_ver" | sed 's/\./, /g')"
+grep -qF "filevers=($ver_tuple, 0)" desktop/version_info.txt || fail "version_info.txt filevers tuple must match APP_VERSION ($app_ver)"
+top_ver="$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' CHANGELOG.md | head -n 1)"
+[ "$top_ver" = "$app_ver" ] || fail "CHANGELOG top version ($top_ver) must match APP_VERSION ($app_ver)"
 
 echo "All documentation checks passed."

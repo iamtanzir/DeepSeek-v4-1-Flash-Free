@@ -1,5 +1,14 @@
 ﻿# Changelog
 
+## [1.6.2] - 2026-12-15
+
+### Changed
+- One version everywhere: the app, the exe version resource and the top changelog entry now carry the same number (this release is the first with a git tag, `v1.6.2`). `scripts/verify-docs.sh` fails if they drift apart. No behaviour changed.
+
+### Added
+- CI: desktop tests and a JS syntax check run on every push/PR (Windows), and a tagged push builds the exe as a workflow artifact.
+- `scripts/release.ps1`: runs the tests and doc checks, builds the exe and the site, and prints the tag/deploy steps.
+
 ## [1.6.1] - 2026-12-15
 
 ### Added
