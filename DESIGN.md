@@ -146,12 +146,17 @@ vibrant 3D glass reference. No markup, code, copy, asset, palette or layout was
 taken from that reference, and its address is deliberately not stored in this
 repository.
 
-**Desktop studio surfaces:** Tanzir AI Studio reuses these tokens. Its chat
-surface is a centred column — time-based greeting, starter actions on an empty
-chat, and a composer card (28px radius, model picker and skills switch in its
-bottom bar) — with recent chats in the side rail. The Connections section is a
-two-column preset list plus address/model/API-key form with a tested-before-save
-probe; no preset invents a live state, and lamps still start unknown.
+**Desktop studio surfaces:** Tanzir AI Studio reuses these tokens inside a
+fixed app shell: the body never scrolls, the rail stays put, one view is shown
+at a time and only the main pane scrolls (the masthead panel is not used there;
+its endpoint lamps live in Connections). Its chat surface is a centred column —
+time-based greeting, starter actions on an empty chat, and a composer card
+(28px radius, model picker and skills switch in its bottom bar) pinned to the
+foot of the pane — with recent chats in the side rail. Views switch without
+page scroll (`Ctrl+1`…`7`, `Ctrl+K` for a new chat). The Connections section is
+a two-column preset list plus address/model/API-key form with a
+tested-before-save probe; no preset invents a live state, and lamps still
+start unknown.
 
 ## Colors
 

@@ -40,13 +40,13 @@
     </a>
 
     <nav class="nav" aria-label="Studio sections">
-      <a href="#chat" class="nav-link" aria-current="true"><span class="nav-idx">01</span><span class="nav-full">Chat</span><span class="nav-short">Chat</span></a>
-      <a href="#connections" class="nav-link"><span class="nav-idx">02</span><span class="nav-full">Connections</span><span class="nav-short">Links</span></a>
-      <a href="#machine" class="nav-link"><span class="nav-idx">03</span><span class="nav-full">Machine</span><span class="nav-short">PC</span></a>
-      <a href="#models" class="nav-link"><span class="nav-idx">04</span><span class="nav-full">Models</span><span class="nav-short">Models</span></a>
-      <a href="#skills" class="nav-link"><span class="nav-idx">05</span><span class="nav-full">Skills</span><span class="nav-short">Skills</span></a>
-      <a href="#library" class="nav-link"><span class="nav-idx">06</span><span class="nav-full">Weight library</span><span class="nav-short">Files</span></a>
-      <a href="#transfers" class="nav-link"><span class="nav-idx">07</span><span class="nav-full">Transfers</span><span class="nav-short">Jobs</span></a>
+      <a href="#chat" class="nav-link" data-view="chat" title="Chat (Ctrl+1)" aria-current="true"><span class="nav-idx">01</span><span class="nav-full">Chat</span><span class="nav-short">Chat</span></a>
+      <a href="#connections" class="nav-link" data-view="connections" title="Connections (Ctrl+2)"><span class="nav-idx">02</span><span class="nav-full">Connections</span><span class="nav-short">Links</span></a>
+      <a href="#machine" class="nav-link" data-view="machine" title="Machine (Ctrl+3)"><span class="nav-idx">03</span><span class="nav-full">Machine</span><span class="nav-short">PC</span></a>
+      <a href="#models" class="nav-link" data-view="models" title="Models (Ctrl+4)"><span class="nav-idx">04</span><span class="nav-full">Models</span><span class="nav-short">Models</span></a>
+      <a href="#skills" class="nav-link" data-view="skills" title="Skills (Ctrl+5)"><span class="nav-idx">05</span><span class="nav-full">Skills</span><span class="nav-short">Skills</span></a>
+      <a href="#library" class="nav-link" data-view="library" title="Weight library (Ctrl+6)"><span class="nav-idx">06</span><span class="nav-full">Weight library</span><span class="nav-short">Files</span></a>
+      <a href="#transfers" class="nav-link" data-view="transfers" title="Transfers (Ctrl+7)"><span class="nav-idx">07</span><span class="nav-full">Transfers</span><span class="nav-short">Jobs</span></a>
     </nav>
 
     <button class="btn btn-solid rail-new js-new-chat" type="button">New chat</button>
@@ -57,46 +57,17 @@
     </div>
 
     <div class="rail-foot">
+      <p class="foot-warn rail-warn">
+        HIDra and LOREA are cyber-tuned. Use them only on systems you own or have
+        written permission to test — authorized red-team, CTF, and lab work.
+      </p>
       <p class="rail-note">Runs on this PC. Weights land in your own folder, and nothing is uploaded.</p>
-      <p class="rail-meta"><span id="clock" class="mono">--:--</span> · local</p>
+      <p class="rail-meta">Published by <strong>Tanzir Ahmed</strong> · MIT</p>
+      <p class="rail-meta"><span id="app-version">v…</span> · <span id="clock" class="mono">--:--</span> · local</p>
     </div>
   </aside>
 
   <main>
-
-    <header class="masthead">
-      <div class="masthead-head">
-        <h1>Tanzir AI Studio<br /><span class="h1-soft">your machine, measured.</span></h1>
-        <p class="standfirst">
-          Chats with any OpenAI-compatible model server, measures this PC's real memory,
-          fetches the weights you ask for, and keeps the skills you teach it. Nothing
-          leaves the machine.
-        </p>
-      </div>
-
-      <div class="strip" role="group" aria-label="Local endpoint lamps">
-        <div class="lamp" data-lamp="ollama">
-          <span class="dot" data-state="unknown"></span>
-          <span class="lamp-name">Ollama</span>
-          <span class="lamp-port mono">11434</span>
-        </div>
-        <div class="lamp" data-lamp="hidra">
-          <span class="dot" data-state="unknown"></span>
-          <span class="lamp-name">HIDra</span>
-          <span class="lamp-port mono">8081</span>
-        </div>
-        <div class="lamp" data-lamp="lorea">
-          <span class="dot" data-state="unknown"></span>
-          <span class="lamp-name">LOREA</span>
-          <span class="lamp-port mono">8080</span>
-        </div>
-        <div class="lamp" data-lamp="n8n">
-          <span class="dot" data-state="unknown"></span>
-          <span class="lamp-name">n8n</span>
-          <span class="lamp-port mono">5678</span>
-        </div>
-      </div>
-    </header>
 
     <noscript>
       <p class="noscript">
@@ -165,6 +136,29 @@
       <div class="section-head">
         <h2 id="connections-label" class="label">Connections</h2>
         <p class="section-note">Point chat at a server already running on this machine, test it, then save.</p>
+      </div>
+
+      <div class="strip strip-conn" role="group" aria-label="Local endpoint lamps">
+        <div class="lamp" data-lamp="ollama">
+          <span class="dot" data-state="unknown"></span>
+          <span class="lamp-name">Ollama</span>
+          <span class="lamp-port mono">11434</span>
+        </div>
+        <div class="lamp" data-lamp="hidra">
+          <span class="dot" data-state="unknown"></span>
+          <span class="lamp-name">HIDra</span>
+          <span class="lamp-port mono">8081</span>
+        </div>
+        <div class="lamp" data-lamp="lorea">
+          <span class="dot" data-state="unknown"></span>
+          <span class="lamp-name">LOREA</span>
+          <span class="lamp-port mono">8080</span>
+        </div>
+        <div class="lamp" data-lamp="n8n">
+          <span class="dot" data-state="unknown"></span>
+          <span class="lamp-name">n8n</span>
+          <span class="lamp-port mono">5678</span>
+        </div>
       </div>
 
       <div class="conn-grid">
@@ -432,22 +426,6 @@
         <p class="probe-note">Only the model host you name is contacted. No telemetry.</p>
       </div>
     </section>
-
-    <footer class="foot">
-      <p class="foot-warn">
-        HIDra and LOREA are cyber-tuned. Use them only on systems you own or have written
-        permission to test — authorized red-team, CTF, and lab work.
-      </p>
-      <div class="about">
-        <p style="margin: 0;">Published by <strong>Tanzir Ahmed</strong> · MIT · local-only by design.</p>
-        <p class="ver" id="app-version">v…</p>
-      </div>
-      <p class="foot-meta">
-        Machine facts and transfer state come from this PC. Model floors come from the
-        DeepSeek V4.1 Flash free-stack notes in this repository; sizes come from the model
-        host at the moment you inspect it.
-      </p>
-    </footer>
 
   </main>
 </div>

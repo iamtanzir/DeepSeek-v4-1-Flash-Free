@@ -380,8 +380,7 @@ function renderQuickRepos() {
 async function openRepo(repo) {
   const input = $("#repo-input");
   if (input) input.value = repo;
-  const library = document.getElementById("library");
-  if (library) library.scrollIntoView({ behavior: "smooth", block: "start" });
+  setView("library");
   await inspect(repo);
 }
 
@@ -640,8 +639,7 @@ async function download(repo, files) {
     state.jobs = [...data.jobs, ...state.jobs];
     renderJobs();
     startPolling();
-    const target = document.getElementById("transfers");
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    setView("transfers");
     toast(`Queued ${files.length} file${files.length === 1 ? "" : "s"}.`, "good");
   } catch (error) {
     toast(error.message, "bad");
@@ -813,6 +811,7 @@ async function ensureChat() {
 }
 
 async function openChat(chatId) {
+  setView("chat");
   try {
     const data = await api(`/api/chat?id=${encodeURIComponent(chatId)}`);
     state.chat = data.chat;
@@ -1308,48 +1307,42 @@ function tick() {
   clock.textContent = now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 }
 
-function trackSections() {
-  const links = $$(".nav-link");
-  const sections = links
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
+const VIEW_IDS = ["chat", "connections", "machine", "models", "skills", "library", "transfers"];
+const VIEW_TITLES = {
+  chat: "Chat",
+  connections: "Connections",
+  machine: "Machine",
+  models: "Models",
+  skills: "Skills",
+  library: "Weight library",
+  transfers: "Transfers",
+};
 
-  const update = () => {
-    let current = sections[0];
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= 120) current = section;
+/* One view at a time, like a desktop app: switching hides the other panes
+   instead of scrolling a long page. The hash still records the view so a
+   reload or a deep link lands in the same place. */
+function setView(id, { focus = false, push = true } = {}) {
+  const target = VIEW_IDS.includes(id) ? id : "chat";
+  for (const view of VIEW_IDS) {
+    const section = document.getElementById(view);
+    if (section) section.hidden = view !== target;
+  }
+  for (const link of $$(".nav-link")) {
+    if (link.dataset.view === target) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+  const main = document.querySelector("main");
+  if (main) main.scrollTop = 0;
+  document.title = `${VIEW_TITLES[target]} — Tanzir AI Studio — Tanzir Ahmed`;
+  if (push) history.replaceState(null, "", `#${target}`);
+  if (focus) {
+    const heading = document.getElementById(`${target}-label`);
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
     }
-    for (const link of links) {
-      if (current && link.getAttribute("href") === `#${current.id}`) {
-        link.setAttribute("aria-current", "true");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    }
-  };
-
-  window.addEventListener("scroll", update, { passive: true });
-  update();
-}
-
-function tilt() {
-  const card = document.querySelector(".masthead");
-  if (!card) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  if (window.matchMedia("(pointer: coarse)").matches) return;
-
-  const reset = () => {
-    card.style.transform = "";
-  };
-
-  card.addEventListener("pointermove", (event) => {
-    const rect = card.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `perspective(1200px) rotateY(${(x * 2.6).toFixed(2)}deg) rotateX(${(-y * 2.4).toFixed(2)}deg)`;
-  });
-  card.addEventListener("pointerleave", reset);
-  card.addEventListener("pointercancel", reset);
+  }
+  return target;
 }
 
 /* ------------------------------- init ------------------------------- */
@@ -1357,8 +1350,20 @@ function tilt() {
 function init() {
   tick();
   window.setInterval(tick, 20000);
-  trackSections();
-  tilt();
+
+  setView((location.hash || "#chat").slice(1));
+  for (const link of $$('a[href^="#"]')) {
+    link.addEventListener("click", (event) => {
+      const id = (link.getAttribute("href") || "").slice(1);
+      if (!VIEW_IDS.includes(id)) return;
+      event.preventDefault();
+      setView(id, { focus: true });
+      if (link.classList.contains("skip")) $("#chat-input")?.focus();
+    });
+  }
+  window.addEventListener("hashchange", () => {
+    setView(location.hash.slice(1), { push: false });
+  });
 
   $("#repo-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -1433,7 +1438,7 @@ function init() {
     starter.addEventListener("click", () => {
       const action = starter.dataset.action;
       if (action === "machine") {
-        document.getElementById("machine")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        setView("machine", { focus: true });
       } else if (action === "probe") {
         probe();
       } else if (action === "teach") {
@@ -1497,6 +1502,17 @@ function init() {
   });
 
   document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && /^[1-7]$/.test(event.key)) {
+      event.preventDefault();
+      setView(VIEW_IDS[Number(event.key) - 1], { focus: true });
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      setView("chat");
+      startNewChat();
+      return;
+    }
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (event.key === "/" && !typing) {
       event.preventDefault();

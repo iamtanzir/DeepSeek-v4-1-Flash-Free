@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## [1.6.0] - 2026-12-15
+
+### Changed
+- Tanzir AI Studio now behaves as a desktop app shell instead of a scrolling web page: fixed side rail, one view at a time (Chat, Connections, Machine, Models, Skills, Weight library, Transfers), only the main pane scrolls, and the chat composer is pinned to the foot of the Chat view. The marketing masthead is gone from the studio; its endpoint lamps moved into Connections, and the authorized-use warning, publisher and version moved into the rail foot.
+- View switching replaces anchor scrolling: rail clicks, in-page links, `Ctrl+1`…`Ctrl+7` and `Ctrl+K` (new chat) switch panes, the window title follows the view, and the hash still deep-links a view on reload. The textarea no longer shows a browser resize handle.
+
 ## [1.5.1] - 2026-12-15
 
 ### Added

@@ -855,3 +855,67 @@ select.field option { background: #0a0618; color: #fff; }
   .picker select { max-width: 170px; }
   .preset-state { display: none; }
 }
+
+/* ------------------------- app shell (desktop window) ------------------------- */
+/* The studio runs in a native window, not a page: the body never scrolls,
+   the side rail is fixed, one view is shown at a time, and only the main
+   pane scrolls. Chat fills the pane with the composer pinned to its foot. */
+
+html, body { height: 100%; }
+
+body { overflow: hidden; }
+
+.shell {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.rail { min-height: 0; overflow-y: auto; }
+
+.rail-warn {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  max-width: 34ch;
+}
+
+main {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.section[hidden] { display: none !important; }
+
+#chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+#chat .chat-hero { margin-top: clamp(8px, 4vh, 40px); flex: none; }
+#chat .chat-log { flex: 1 1 auto; max-height: none; min-height: 120px; }
+#chat .starters, #chat .composer, #chat .chat-tools { flex: none; }
+#chat .composer { margin-top: auto; }
+
+.composer textarea { resize: none; }
+
+.strip-conn { border-radius: var(--r-md); }
+
+@media (max-width: 860px) {
+  .shell {
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+  }
+  main { height: auto; }
+  .rail { overflow-y: visible; }
+}
+
+@media (max-width: 620px) {
+  #chat .chat-log { min-height: 72px; }
+  #chat .chat-hero { margin-top: 0; padding-top: 2px; }
+  .starter { min-height: 0; padding: 10px 12px; }
+  .starter span { display: none; }
+}

@@ -39,7 +39,11 @@ but what it is told about you does. Skills live in plain JSON on this PC
 the server/model choice in `settings.json`. Nothing is uploaded.
 
 The UI reuses the "Chrome Aurora" design system of the Stack Console
-(`../DESIGN.md`), self-hosted fonts included.
+(`../DESIGN.md`), self-hosted fonts included. It behaves as a desktop shell,
+not a scrolling page: the side rail stays fixed, one view (Chat, Connections,
+Machine, Models, Skills, Library, Transfers) is shown at a time, only the main
+pane scrolls, and the chat composer stays pinned to the foot of the Chat view.
+Switch views with the rail, `Ctrl+1`…`Ctrl+7`, or `Ctrl+K` for a new chat.
 
 ## Run from source
 
