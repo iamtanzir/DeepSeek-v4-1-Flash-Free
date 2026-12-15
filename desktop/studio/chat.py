@@ -243,6 +243,62 @@ def chat_completion(base_url: str, api_key: str, model: str, messages: list[dict
         raise ChatError("The model server answered without a message.") from exc
 
 
+def chat_completion_stream(
+    base_url: str, api_key: str, model: str, messages: list[dict], timeout: float = 120.0
+):
+    """Yield assistant text deltas from a streaming chat completion.
+
+    POSTs to {base}/chat/completions with stream=true and parses server-sent
+    events. A server that ignores the flag and answers plain JSON yields its
+    whole message once, so callers do not need a second code path.
+    """
+    url = base_url.rstrip("/") + "/chat/completions"
+    body = json.dumps({"model": model, "messages": messages, "stream": True}).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "User-Agent": USER_AGENT,
+        "Accept": "text/event-stream, application/json",
+    }
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as res:
+            ctype = (res.headers.get("Content-Type") or "").lower()
+            if "event-stream" not in ctype:
+                data = json.loads(res.read().decode("utf-8", "replace"))
+                try:
+                    yield str(data["choices"][0]["message"]["content"] or "")
+                except (KeyError, IndexError, TypeError) as exc:
+                    raise ChatError("The model server answered without a message.") from exc
+                return
+            for raw in res:
+                line = raw.decode("utf-8", "replace").strip()
+                if not line.startswith("data:"):
+                    continue
+                payload = line[5:].strip()
+                if payload == "[DONE]":
+                    break
+                try:
+                    chunk = json.loads(payload)
+                except ValueError:
+                    continue
+                for choice in chunk.get("choices") or []:
+                    delta = choice.get("delta") or {}
+                    text = delta.get("content")
+                    if text:
+                        yield str(text)
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", "replace")[:300]
+        except OSError:
+            pass
+        raise ChatError(f"The model server answered HTTP {exc.code}. {detail}".strip()) from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise ChatError(f"Could not reach the model server: {exc}") from exc
+
+
 def test_endpoint(base_url: str, api_key: str, timeout: float = 4.0) -> dict:
     """Probe {base}/models without saving anything or sending a chat."""
     base = str(base_url or "").strip().rstrip("/")

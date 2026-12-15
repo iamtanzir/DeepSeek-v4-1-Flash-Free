@@ -27,6 +27,7 @@ from studio.chat import (  # noqa: E402
     SettingsStore,
     build_messages,
     chat_completion,
+    chat_completion_stream,
     distill_skills,
     test_endpoint,
 )
@@ -41,6 +42,7 @@ class StubModel(BaseHTTPRequestHandler):
 
     replies: list[str] = []
     seen: list[dict] = []
+    force_plain: bool = False
 
     def log_message(self, fmt, *args):  # keep the test output quiet
         pass
@@ -59,6 +61,19 @@ class StubModel(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length).decode("utf-8"))
         StubModel.seen.append({"auth": self.headers.get("Authorization"), "body": body})
         reply = StubModel.replies.pop(0) if StubModel.replies else "stub answer"
+
+        if body.get("stream") and not StubModel.force_plain:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            half = len(reply) // 2
+            for piece in (reply[:half], reply[half:]):
+                frame = {"choices": [{"delta": {"content": piece}}]}
+                self.wfile.write(f"data: {json.dumps(frame)}\n\n".encode("utf-8"))
+                self.wfile.flush()
+            self.wfile.write(b"data: [DONE]\n\n")
+            return
+
         payload = json.dumps(
             {"choices": [{"message": {"role": "assistant", "content": reply}}]}
         ).encode("utf-8")
@@ -85,6 +100,7 @@ class StubServerCase(unittest.TestCase):
     def setUp(self):
         StubModel.replies = []
         StubModel.seen = []
+        StubModel.force_plain = False
 
 
 class SkillStoreTests(unittest.TestCase):
@@ -309,6 +325,76 @@ class SetupCheckTests(unittest.TestCase):
         self.assertLessEqual(result["ready"], result["total"])
 
 
+class StreamRouteTests(StubServerCase):
+    """POST /api/chat/stream end to end: SSE out, the reply stored."""
+
+    def setUp(self):
+        super().setUp()
+        import http.client
+        import threading
+
+        from studio.server import StudioServer
+
+        self.http = http.client
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = os.environ.get("TANZIR_STUDIO_DATA")
+        os.environ["TANZIR_STUDIO_DATA"] = self.tmp.name
+        self.server = StudioServer(("127.0.0.1", 0), "test-token")
+        self.port = self.server.server_address[1]
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.server.settings.update({"base_url": self.base, "model": "stub-model"})
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        if self.old is None:
+            os.environ.pop("TANZIR_STUDIO_DATA", None)
+        else:
+            os.environ["TANZIR_STUDIO_DATA"] = self.old
+        self.tmp.cleanup()
+        super().tearDown()
+
+    def _post(self, path, body):
+        conn = self.http.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        payload = json.dumps(body).encode("utf-8")
+        conn.request(
+            "POST",
+            path,
+            body=payload,
+            headers={"Content-Type": "application/json", "X-Studio-Token": "test-token"},
+        )
+        res = conn.getresponse()
+        data = res.read()
+        conn.close()
+        return res, data
+
+    def test_stream_route_sends_deltas_then_done(self):
+        StubModel.replies = ["streamed answer"]
+        _, body = self._post("/api/chats", {})
+        chat = json.loads(body)["chat"]
+        res, body = self._post("/api/chat/stream", {"chat_id": chat["id"], "text": "hi"})
+        self.assertEqual(res.status, 200)
+        self.assertIn("text/event-stream", res.getheader("Content-Type") or "")
+        text = body.decode("utf-8")
+        self.assertIn('"delta"', text)
+        self.assertIn('"done": true', text)
+        self.assertIn('"reply": "streamed answer"', text)
+        saved = self.server.chats.get(chat["id"])
+        self.assertEqual(saved["messages"][-1]["role"], "assistant")
+        self.assertEqual(saved["messages"][-1]["content"], "streamed answer")
+
+    def test_stream_route_reports_unreachable_server(self):
+        _, body = self._post("/api/chats", {})
+        chat = json.loads(body)["chat"]
+        self.server.settings.update({"base_url": "http://127.0.0.1:9/v1"})
+        res, body = self._post("/api/chat/stream", {"chat_id": chat["id"], "text": "hi"})
+        self.assertEqual(res.status, 200)
+        text = body.decode("utf-8")
+        self.assertIn('"error"', text)
+        self.assertIn('"done": true', text)
+
+
 class MessagesTests(unittest.TestCase):
     def test_skills_go_into_the_system_prompt(self):
         chat = {"messages": [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]}
@@ -344,6 +430,24 @@ class ClientTests(StubServerCase):
 
     def test_distill_empty_chat(self):
         self.assertEqual(distill_skills(self.base, "", "m", {"messages": []}), [])
+
+    def test_stream_yields_deltas_in_order(self):
+        StubModel.replies = ["hello world"]
+        deltas = list(
+            chat_completion_stream(self.base, "key-2", "m", [{"role": "user", "content": "hi"}])
+        )
+        self.assertEqual("".join(deltas), "hello world")
+        self.assertGreaterEqual(len(deltas), 2)
+        self.assertEqual(StubModel.seen[0]["auth"], "Bearer key-2")
+        self.assertTrue(StubModel.seen[0]["body"]["stream"])
+
+    def test_stream_falls_back_to_plain_json(self):
+        StubModel.force_plain = True
+        StubModel.replies = ["plain answer"]
+        deltas = list(
+            chat_completion_stream(self.base, "", "m", [{"role": "user", "content": "hi"}])
+        )
+        self.assertEqual(deltas, ["plain answer"])
 
     def test_endpoint_lists_models(self):
         result = test_endpoint(self.base, "key-9")

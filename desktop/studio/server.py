@@ -30,6 +30,7 @@ from .chat import (
     SettingsStore,
     build_messages,
     chat_completion,
+    chat_completion_stream,
     distill_skills,
     learn_from_turn,
     test_endpoint,
@@ -320,6 +321,10 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._chat(data)
             return
 
+        if parsed.path == "/api/chat/stream":
+            self._chat_stream(data)
+            return
+
         if parsed.path == "/api/reveal":
             target = str(data.get("target") or "models")
             folder = models_dir() if target == "models" else models_dir().parent
@@ -448,6 +453,95 @@ class StudioHandler(BaseHTTPRequestHandler):
             {
                 "chat": chat,
                 "reply": reply,
+                "learned": learned,
+                "applied": [{"id": s["id"], "text": s["text"]} for s in skills],
+                "skills": self.server.skills.list(),
+                "chats": self.server.chats.list(),
+            }
+        )
+
+    def _chat_stream(self, data: dict) -> None:
+        """Answer a chat message as server-sent events, one delta at a time.
+
+        The reply is stored exactly like /api/chat stores it; a client that
+        disconnects (the Stop button) keeps the partial answer, marked as
+        stopped, so nothing said is lost.
+        """
+        text = str(data.get("text") or "").strip()
+        if not text:
+            self._error("Write a message first.")
+            return
+        if len(text) > 8000:
+            self._error("Keep one message under 8000 characters.")
+            return
+
+        settings = self.server.settings.raw()
+        try:
+            chat = self.server.chats.get(str(data.get("chat_id") or ""))
+        except ChatError as exc:
+            self._error(str(exc), 404)
+            return
+
+        chat = self.server.chats.append(chat["id"], "user", text)
+        use_skills = data.get("use_skills") is not False
+        skills = self.server.skills.for_prompt(settings["model"]) if use_skills else []
+        messages = build_messages(chat, skills, settings, text)
+
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Connection", "close")
+        self.end_headers()
+
+        def emit(payload: dict) -> bool:
+            try:
+                self.wfile.write(f"data: {json.dumps(payload)}\n\n".encode("utf-8"))
+                self.wfile.flush()
+                return True
+            except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+                return False
+
+        parts: list[str] = []
+        stopped = False
+        try:
+            for delta in chat_completion_stream(
+                settings["base_url"], settings["api_key"], settings["model"], messages
+            ):
+                parts.append(delta)
+                if not emit({"delta": delta}):
+                    stopped = True
+                    break
+        except ChatError as exc:
+            partial = "".join(parts)
+            if partial:
+                self.server.chats.append(chat["id"], "assistant", partial + "\n\n(stopped: error)")
+            emit({"error": str(exc)})
+            emit({"done": True})
+            return
+
+        answer = "".join(parts)
+        if stopped:
+            self.server.chats.append(
+                chat["id"], "assistant", (answer + "\n\n(stopped)") if answer else "(stopped)"
+            )
+            return
+
+        chat = self.server.chats.append(chat["id"], "assistant", answer or "(empty answer)")
+        self.server.skills.mark_used([s["id"] for s in skills])
+
+        learned = []
+        for text_skill in learn_from_turn(text):
+            try:
+                learned.append(self.server.skills.add(text_skill, source="learned"))
+            except SkillError:
+                continue
+
+        emit(
+            {
+                "done": True,
+                "chat": chat,
+                "reply": answer,
                 "learned": learned,
                 "applied": [{"id": s["id"], "text": s["text"]} for s in skills],
                 "skills": self.server.skills.list(),

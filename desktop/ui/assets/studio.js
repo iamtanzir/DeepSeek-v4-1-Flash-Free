@@ -37,6 +37,7 @@ const state = {
   chat: null,
   proposals: [],
   sending: false,
+  streamAbort: null,
   testModels: [],
 };
 
@@ -768,6 +769,34 @@ async function runSetup() {
   }
 }
 
+async function copyDiagnostics() {
+  const lines = ["Tanzir AI Studio diagnostics"];
+  const m = state.machine;
+  if (m) {
+    lines.push(`OS: ${m.os} · ${m.arch} · ${m.cores} logical cores`);
+    lines.push(`CPU: ${m.cpu}`);
+    lines.push(`RAM: ${m.ram_total_gb} GB total · ${m.ram_free_gb} GB free`);
+    lines.push(`Model folder: ${m.models_dir} · ${m.disk_free_gb} GB free`);
+    lines.push(`Python: ${m.python}`);
+  }
+  const version = $("#app-version")?.textContent || "";
+  if (version) lines.push(`App: ${version}`);
+  const base = $("#base-url");
+  const model = $("#chat-model");
+  if (base) lines.push(`Model server: ${base.value} · ${model ? model.value : ""}`);
+  const rows = $$(".setup-row").map((row) => row.textContent.replace(/\s+/g, " ").trim());
+  if (rows.length) {
+    lines.push("Setup check:");
+    for (const row of rows) lines.push(`- ${row}`);
+  } else {
+    lines.push("Setup check: not run yet");
+  }
+  lines.push(`Copied: ${new Date().toISOString()}`);
+  const text = lines.join("\n");
+  const ok = await copyText(text);
+  toast(ok ? "Diagnostics copied to the clipboard." : text, ok ? "good" : "bad");
+}
+
 async function probe() {
   const btn = $("#probe");
   if (btn) btn.disabled = true;
@@ -945,56 +974,130 @@ function updateSkillsApplied() {
     : "No skills apply yet; teach one in a message.";
 }
 
+async function reloadChat(chatId) {
+  try {
+    const fresh = await api(`/api/chat?id=${encodeURIComponent(chatId)}`);
+    state.chat = fresh.chat;
+    renderChat();
+  } catch {
+    /* keep the optimistic message */
+  }
+}
+
 async function sendChat(text) {
   if (state.sending) return;
   const clean = String(text || "").trim();
   if (!clean) return;
 
   const input = $("#chat-input");
-  const button = $("#send");
+  const sendBtn = $("#send");
+  const stopBtn = $("#stop");
+  const controller = new AbortController();
   state.sending = true;
-  if (button) button.disabled = true;
+  state.streamAbort = controller;
+  if (sendBtn) sendBtn.disabled = true;
+  if (stopBtn) stopBtn.hidden = false;
   setChatStatus("Waiting for the model server…");
 
   const chat = await ensureChat();
   if (input) input.value = "";
 
-  // show the message immediately, even if the server then fails
+  // show both messages immediately, even if the server then fails
   state.chat.messages.push({ role: "user", content: clean });
+  const live = { role: "assistant", content: "" };
+  state.chat.messages.push(live);
   renderChat();
+  const log = $("#chat-log");
+  const liveBody = log && log.lastElementChild ? log.lastElementChild.querySelector(".msg-body") : null;
 
+  let donePayload = null;
   try {
-    const data = await api("/api/chat", { method: "POST", body: { chat_id: chat.id, text: clean, use_skills: $("#use-skills") ? $("#use-skills").checked : true } });
-    state.chat = data.chat;
-    if (data.chats) {
-      state.chats = data.chats;
-      renderRecents();
+    const res = await fetch("/api/chat/stream", {
+      method: "POST",
+      cache: "no-store",
+      signal: controller.signal,
+      headers: { "X-Studio-Token": TOKEN, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chat.id,
+        text: clean,
+        use_skills: $("#use-skills") ? $("#use-skills").checked : true,
+      }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `The studio answered HTTP ${res.status}.`);
     }
-    renderChat();
-    if (data.skills) {
-      state.skills = data.skills;
-      renderSkills();
-    }
-    if (data.learned && data.learned.length) {
-      setChatStatus(`Remembered ${data.learned.length} skill${data.learned.length === 1 ? "" : "s"} from this message.`, "good");
-    } else if (data.applied && data.applied.length) {
-      setChatStatus(`Answered with ${data.applied.length} learned skill${data.applied.length === 1 ? "" : "s"} in the prompt.`);
-    } else {
-      setChatStatus("");
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let cut;
+      while ((cut = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 2);
+        for (const line of block.split("\n")) {
+          if (!line.startsWith("data: ")) continue;
+          let payload;
+          try {
+            payload = JSON.parse(line.slice(6));
+          } catch {
+            continue;
+          }
+          if (payload.delta) {
+            live.content += payload.delta;
+            if (liveBody) {
+              liveBody.textContent = live.content;
+              if (log) log.scrollTop = log.scrollHeight;
+            }
+          } else if (payload.error) {
+            setChatStatus(payload.error, "warn");
+          } else if (payload.done) {
+            donePayload = payload;
+          }
+        }
+      }
     }
   } catch (error) {
-    setChatStatus(error.message, "warn");
-    try {
-      const fresh = await api(`/api/chat?id=${encodeURIComponent(chat.id)}`);
-      state.chat = fresh.chat;
-      renderChat();
-    } catch {
-      /* keep the optimistic message */
+    if (error.name === "AbortError") {
+      setChatStatus("Stopped.", "warn");
+    } else {
+      setChatStatus(error.message, "warn");
     }
   } finally {
     state.sending = false;
-    if (button) button.disabled = false;
+    state.streamAbort = null;
+    if (sendBtn) sendBtn.disabled = false;
+    if (stopBtn) stopBtn.hidden = true;
   }
+
+  if (donePayload && donePayload.chat) {
+    state.chat = donePayload.chat;
+    if (donePayload.chats) {
+      state.chats = donePayload.chats;
+      renderRecents();
+    }
+    if (donePayload.skills) {
+      state.skills = donePayload.skills;
+      renderSkills();
+    }
+    renderChat();
+    if (donePayload.learned && donePayload.learned.length) {
+      setChatStatus(`Remembered ${donePayload.learned.length} skill${donePayload.learned.length === 1 ? "" : "s"} from this message.`, "good");
+    } else if (donePayload.applied && donePayload.applied.length) {
+      setChatStatus(`Answered with ${donePayload.applied.length} learned skill${donePayload.applied.length === 1 ? "" : "s"} in the prompt.`);
+    } else {
+      setChatStatus("");
+    }
+    return;
+  }
+
+  // stopped or failed: let the server record the partial answer, then resync
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  await reloadChat(chat.id);
 }
 
 function setGreeting() {
@@ -1431,12 +1534,17 @@ function init() {
 
   $("#probe")?.addEventListener("click", probe);
   $("#setup-btn")?.addEventListener("click", runSetup);
+  $("#copy-diag")?.addEventListener("click", copyDiagnostics);
   $("#reveal")?.addEventListener("click", reveal);
   $("#reveal-2")?.addEventListener("click", reveal);
 
   $("#chat-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     sendChat($("#chat-input").value);
+  });
+
+  $("#stop")?.addEventListener("click", () => {
+    if (state.streamAbort) state.streamAbort.abort();
   });
 
   setGreeting();

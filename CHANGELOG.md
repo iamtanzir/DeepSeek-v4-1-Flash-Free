@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## [1.7.0] - 2026-12-15
+
+### Added
+- **Streaming chat** in Tanzir AI Studio: `POST /api/chat/stream` sends the model's answer as server-sent events and the chat renders it as it arrives, with a **Stop** button that keeps the partial answer (marked stopped). A server that does not stream still works through a one-shot fallback; `/api/chat` is unchanged.
+- **Copy diagnostics** in the Machine view: app version, machine facts, model server and the setup-check rows as clipboard text, for support.
+- The desktop window remembers its size and position between runs (`window.json` in the app data folder, clamped to a usable minimum).
+
 ## [1.6.2] - 2026-12-15
 
 ### Changed

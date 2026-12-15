@@ -119,6 +119,7 @@
             <input type="checkbox" id="use-skills" checked />
             <span>Use skills</span>
           </label>
+          <button class="btn btn-ghost btn-small" type="button" id="stop" hidden>Stop</button>
           <button class="btn btn-solid" type="submit" id="send">Send</button>
         </div>
       </form>
@@ -269,6 +270,7 @@
         </div>
         <div class="toolbar">
           <button class="btn btn-ghost" type="button" id="setup-btn">Run setup check</button>
+          <button class="btn btn-ghost" type="button" id="copy-diag">Copy diagnostics</button>
           <p class="probe-note" id="setup-status" role="status" aria-live="polite"></p>
         </div>
         <div class="setup-list" id="setup-list" aria-label="Setup check results">

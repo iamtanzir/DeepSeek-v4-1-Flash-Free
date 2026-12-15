@@ -888,6 +888,7 @@ main {
 }
 
 .section[hidden] { display: none !important; }
+.btn[hidden] { display: none; }
 
 #chat {
   display: flex;

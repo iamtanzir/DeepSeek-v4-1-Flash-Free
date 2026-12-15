@@ -158,7 +158,10 @@ a two-column preset list plus address/model/API-key form with a
 tested-before-save probe; no preset invents a live state, and lamps still
 start unknown. The Machine view carries a setup-check list (runtime, WebView2,
 Git, long paths, disk, data folder, GPU) whose rows are measured live and say
-Ready/Check rather than guessing.
+Ready/Check rather than guessing. Chat answers stream into the transcript as
+they arrive; while one is in flight the composer shows Stop instead of a
+second Send, and stopping keeps the partial answer in the chat, marked
+stopped.
 
 ## Colors
 
