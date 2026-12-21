@@ -16,7 +16,10 @@ no telemetry, no background traffic. It can:
   Free-LLM Router, FreeLLMAPI, custom), a **Test connection** probe against
   `/models`, and **Connect & save** for the server address, model name and
   optional API key. The optional local gateways and the free-API directory
-  behind them are documented in `../docs/FREE-LLM-ROUTER.md`;
+  behind them are documented in `../docs/FREE-LLM-ROUTER.md`. If the saved
+  server does not answer, the Chat view says so with a fix-it card (check
+  again, open Connections, copy the documented start command) instead of a
+  silent failure;
 - **learn and keep skills**: explicit rules you teach in a message
   ("always …", "never …", "remember …") are stored, and every later request
   carries them in the system prompt. You can also add, pin, edit or delete

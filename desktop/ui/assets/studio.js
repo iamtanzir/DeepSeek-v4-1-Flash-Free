@@ -39,6 +39,7 @@ const state = {
   sending: false,
   streamAbort: null,
   testModels: [],
+  connLive: null,
 };
 
 /* ----------------------------- utilities ----------------------------- */
@@ -847,6 +848,7 @@ function renderChat() {
   if (section) section.dataset.empty = String(!messages.length);
   const starters = $("#starters");
   if (starters) starters.hidden = Boolean(messages.length);
+  renderFixit();
 
   if (!messages.length) {
     const empty = document.createElement("p");
@@ -972,6 +974,61 @@ function updateSkillsApplied() {
   el.textContent = count
     ? `${count} skill${count === 1 ? "" : "s"} will be added to the next message.`
     : "No skills apply yet; teach one in a message.";
+}
+
+/* Start commands that this repo or the server's own docs actually document. */
+const START_COMMANDS = {
+  "11434": "ollama serve",
+  "4000": "free-llm",
+  "8081": "bash agent-automation/scripts/start-cyber-models.sh",
+  "8080": "bash agent-automation/scripts/start-cyber-models.sh",
+};
+
+function chatAddress() {
+  try {
+    return new URL((state.settings && state.settings.base_url) || "");
+  } catch {
+    return null;
+  }
+}
+
+function renderFixit() {
+  const box = $("#fixit");
+  if (!box) return;
+  const empty = $("#chat")?.dataset.empty === "true";
+  box.hidden = !empty || state.connLive !== false;
+  if (box.hidden) return;
+
+  const addr = chatAddress();
+  const host = addr ? addr.host : "The model server";
+  const detail = $("#fixit-detail");
+  if (detail) {
+    detail.textContent = `${host} did not answer. Start it, or point Connections at a server that is running.`;
+  }
+  const command = addr ? START_COMMANDS[addr.port] || "" : "";
+  const copy = $("#fixit-copy");
+  if (copy) {
+    copy.hidden = !command;
+    copy.dataset.cmd = command;
+    copy.textContent = command ? `Copy: ${command}` : "Copy start command";
+  }
+}
+
+async function checkChatConnection() {
+  const wanted = state.settings && state.settings.base_url;
+  if (!wanted) return;
+  let live = null;
+  try {
+    const data = await api("/api/settings/test", { method: "POST", body: { base_url: wanted } });
+    live = Boolean(data.ok);
+  } catch {
+    live = null; // could not tell: do not claim it is down
+  }
+  // A slow older probe must not overwrite a newer result.
+  if (state.settings && state.settings.base_url === wanted) {
+    state.connLive = live;
+    renderFixit();
+  }
 }
 
 async function reloadChat(chatId) {
@@ -1240,6 +1297,7 @@ async function saveSettings() {
     const status = $("#conn-status");
     if (status) { status.textContent = `Saved: ${data.settings.model} at ${data.settings.base_url}`; status.dataset.tone = ""; }
     toast(`Chat will use ${data.settings.model} at ${data.settings.base_url}`, "good");
+    checkChatConnection();
   } catch (error) {
     toast(error.message, "bad");
   }
@@ -1535,6 +1593,14 @@ function init() {
   $("#probe")?.addEventListener("click", probe);
   $("#setup-btn")?.addEventListener("click", runSetup);
   $("#copy-diag")?.addEventListener("click", copyDiagnostics);
+  $("#fixit-again")?.addEventListener("click", checkChatConnection);
+  $("#fixit-open")?.addEventListener("click", () => setView("connections", { focus: true }));
+  $("#fixit-copy")?.addEventListener("click", async (event) => {
+    const command = event.currentTarget.dataset.cmd || "";
+    if (!command) return;
+    const ok = await copyText(command);
+    toast(ok ? `Copied: ${command}` : command, ok ? "good" : "bad");
+  });
   $("#reveal")?.addEventListener("click", reveal);
   $("#reveal-2")?.addEventListener("click", reveal);
 
@@ -1688,6 +1754,7 @@ function init() {
     probe();
     refreshJobs();
     runSetup();
+    checkChatConnection();
   });
 }
 

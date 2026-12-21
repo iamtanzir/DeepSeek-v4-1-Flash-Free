@@ -140,6 +140,7 @@ for f in \
   desktop/ui/assets/app.css \
   desktop/ui/assets/studio.css \
   desktop/ui/assets/studio.js \
+  desktop/ui/assets/icon.svg \
   desktop/assets/studio.ico \
   desktop/studio.spec \
   desktop/version_info.txt \

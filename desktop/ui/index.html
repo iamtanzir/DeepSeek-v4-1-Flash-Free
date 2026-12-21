@@ -8,6 +8,7 @@
 <meta name="studio-token" content="__STUDIO_TOKEN__" />
 <meta name="description" content="Tanzir AI Studio — measure this machine, see which local models fit, and fetch weights. Published by Tanzir Ahmed." />
 <title>Tanzir AI Studio — Tanzir Ahmed</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/app.css" />
 <link rel="stylesheet" href="assets/studio.css" />
 </head>
@@ -86,6 +87,19 @@
       <div class="chat-hero">
         <p class="greet" id="greet">Hello, Tanzir</p>
         <p class="chat-sub mono" id="chat-sub" role="status" aria-live="polite">Reading the saved connection…</p>
+      </div>
+
+      <div class="fixit" id="fixit" hidden>
+        <div class="fixit-head">
+          <span class="dot" data-state="down" aria-hidden="true"></span>
+          <strong id="fixit-title">No model server answered</strong>
+        </div>
+        <p class="fixit-detail" id="fixit-detail">Start your model server, or point Connections at one that is running.</p>
+        <div class="fixit-actions">
+          <button class="btn btn-ghost btn-small" type="button" id="fixit-again">Check again</button>
+          <button class="btn btn-ghost btn-small" type="button" id="fixit-copy" hidden>Copy start command</button>
+          <button class="btn btn-solid btn-small" type="button" id="fixit-open">Open Connections</button>
+        </div>
       </div>
 
       <div class="chat-log" id="chat-log" aria-live="polite"></div>

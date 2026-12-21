@@ -1,5 +1,14 @@
 ﻿# Changelog
 
+## [1.8.0] - 2026-12-21
+
+### Added
+- **First-run fix-it card** in Tanzir AI Studio's Chat view: when the saved model server does not answer, the empty chat says which address failed and offers **Check again**, **Open Connections**, and (for documented servers) a copyable start command (`ollama serve`, `free-llm`, or the cyber-model script). It disappears as soon as the server answers; a probe that cannot tell leaves it hidden instead of claiming "down".
+- A favicon for the studio UI, so the window's console stays free of 404 noise.
+
+### Fixed
+- A slow, older connection probe could overwrite a newer result; only the answer for the currently saved address is applied.
+
 ## [1.7.0] - 2026-12-15
 
 ### Added
