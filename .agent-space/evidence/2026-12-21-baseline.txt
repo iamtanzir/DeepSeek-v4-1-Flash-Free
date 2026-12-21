@@ -1,0 +1,17 @@
+Baseline checkpoint, 2026-12-21
+HEAD e4dc367 (feat(studio): streaming chat with Stop, diagnostics copy, window memory)
+Tags: v1.6.2, v1.7.0
+
+Artifact hashes (Get-FileHash -Algorithm SHA256)
+desktop\dist\Tanzir AI Studio.exe   12877821 bytes  3355E7B4994326F594E57527470F53F9C7076C54F48B704442B3DC1238A4399D
+site\downloads\Tanzir-AI-Studio.exe 12877821 bytes  3355E7B4994326F594E57527470F53F9C7076C54F48B704442B3DC1238A4399D
+live download (2026-12-21)          12877821 bytes  3355E7B4994326F594E57527470F53F9C7076C54F48B704442B3DC1238A4399D
+
+CI runs (gh run list, iamtanzir/DeepSeek-v4-1-Flash-Free)
+49517008365  Studio tests  v1.7.0  completed success  1m17s
+49516989734  Studio tests  main    completed success  34s
+49516989797  Verify docs   main    completed success  7s
+
+Local gates
+python -m unittest discover -s desktop/tests  -> OK (48 tests)
+bash scripts/verify-docs.sh                   -> All documentation checks passed.
