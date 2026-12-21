@@ -1,26 +1,29 @@
 # HANDOFF
 
 - **Date:** 2026-12-21
-- **Commit:** e4dc367
+- **Commit:** da08925
 
 ## Done
 
-- v1.7.0 shipped: streaming chat with Stop, Copy diagnostics, window geometry memory.
-- Before that: desktop app shell (one view at a time), Connections panel with presets and a tested-before-save probe, setup check in Machine, a single version source, CI tests, release script.
+- v1.8.0 shipped: first-run fix-it card, probe race fix, studio favicon.
+- v1.7.0 before it: streaming chat with Stop, Copy diagnostics, window memory.
+- Agent Space opened and kept current (this folder).
 
 ## Verified
 
-- 48 offline tests OK and `scripts/verify-docs.sh` green (2026-12-21).
-- CI green: Studio tests run `49517008365` (tag v1.7.0), `49516989734` (main), Verify docs `49516989797` (main).
-- Live exe hash equals the local build: `3355E7B4…99D` (12,877,821 bytes).
+- 48 offline tests OK; `scripts/verify-docs.sh` green; `node --check` on the studio JS.
+- CI green: Studio tests `50747643789` and Verify docs `50747642793` on main; tag v1.8.0 run `50747651283` (Studio tests + exe artifact).
+- Live exe hash equals the local build: `BAB8291B…0BF` (12,878,649 bytes); release asset `Tanzir-AI-Studio-Windows-v1.8.0.exe`.
+- Fix-it card checked in a real browser: hidden while the stub answers, shown with `ollama serve` when 11434 is dead; console free of errors.
 
 ## Not verified
 
 - SmartScreen showing `Publisher: Tanzir Ahmed` — needs a public-CA certificate; verify by signing with `scripts/sign-exe.ps1 -Pfx` and checking on another PC.
 - Window geometry memory in the real window — code is a thin read/write around `window.width/height/x/y`; verify by resizing, closing, reopening.
+- Installer — Inno Setup is not installed on this PC, so none was written or run.
 
 ## Next move
 
-1. First-run wizard on the Chat empty state when no server answers.
+1. Install Inno Setup, then a versioned installer that reads the app version.
 2. Decide the signing / Store / unsigned path once.
-3. Inno Setup installer that reads the app version.
+3. Update check: version file on the landing page + a quiet in-app notice.

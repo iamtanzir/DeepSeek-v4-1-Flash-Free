@@ -70,3 +70,14 @@ by a newer entry, never rewritten.
 - **Why:** Agent Harness naming rule; never overwrite a published version.
 - **Alternatives rejected:** renaming the already-published v1.7.0 asset
   (would replace published bytes under a user's expectation).
+
+## 2026-12-21 · Installer deferred until Inno Setup exists on the PC
+
+- **Decision:** no installer script is shipped yet. Inno Setup (`ISCC.exe`) is
+  not installed on this machine, so an `.iss` or build script could not be
+  built or run once.
+- **Why:** Agent Harness forbids claiming an untested workflow works. A
+  half-written installer that nobody ran is worse than the raw exe.
+- **Alternatives rejected:** writing the installer blind and marking it
+  "should work". Revisit: install Inno Setup, then add `installer/tanzir.iss`
+  reading the version from the app.
