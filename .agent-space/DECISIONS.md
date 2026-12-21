@@ -81,3 +81,18 @@ by a newer entry, never rewritten.
 - **Alternatives rejected:** writing the installer blind and marking it
   "should work". Revisit: install Inno Setup, then add `installer/tanzir.iss`
   reading the version from the app.
+
+## 2026-12-21 · Attachments: text on the server, markers in history
+
+- **Decision:** documents are extracted to text by `studio/attach.py` on this
+  PC and ride on the live message only; pictures are data URLs sent as
+  OpenAI-style image parts for the live message. The saved chat keeps
+  `[image]` / `[file: name]` markers instead of bytes. `jina-decision-v1` is
+  documented but not wired into chat.
+- **Why:** chat storage is plain JSON; embedding megabytes of file bytes
+  would bloat it and slow every load. The decision model has a different API
+  (typed decisions, not chat), so pretending it is a chat model would be
+  dishonest.
+- **Alternatives rejected:** storing attachments in chats.json (bloat);
+  a new database (project is deliberately JSON-only); forcing the decision
+  model into the chat picker.

@@ -1,0 +1,26 @@
+v1.9.0 checkpoint, 2026-12-21
+HEAD 92ae3c9 (feat(studio): document and picture attachments, code blocks, Jina preset)
+Tag v1.9.0
+
+Artifact (Get-FileHash -Algorithm SHA256)
+desktop\dist\Tanzir AI Studio.exe   12888356 bytes  46B1CE193DD4DD4FF2A55BBD8A379DEDDD275C6F8DECEE552BE893F4BFE159FE
+live download (2026-12-21)          12888356 bytes  46B1CE193DD4DD4FF2A55BBD8A379DEDDD275C6F8DECEE552BE893F4BFE159FE  -> match
+
+CI runs
+50806264092  Studio tests  main    success
+50806263937  Verify docs   main    success
+50806274739  Studio tests  v1.9.0  success (exe artifact built)
+
+Local gates
+python -m unittest discover -s desktop/tests  -> OK (61 tests)
+bash scripts/verify-docs.sh                   -> All documentation checks passed.
+node --check desktop/ui/assets/studio.js      -> exit 0
+impeccable detect                            -> nested-cards, dark-glow, radial-halo (all accepted in DESIGN.md)
+
+Browser check (stub model server on 127.0.0.1:8991)
+- file chip: notes.txt · 40 chars
+- picture chip: swatch.png
+- after send: chips cleared; stored user message "Analyze this. [image] [file: notes.txt]"
+- assistant answer rendered one code block (print('hello')) with a Copy button
+- console errors: none
+- Jina preset click -> base https://api.jina.ai/v1, model jina-vlm
