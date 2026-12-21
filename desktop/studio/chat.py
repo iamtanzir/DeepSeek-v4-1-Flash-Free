@@ -336,7 +336,20 @@ def test_endpoint(base_url: str, api_key: str, timeout: float = 4.0) -> dict:
     }
 
 
-def build_messages(chat: dict, skills: list[dict], settings: dict, user_text: str) -> list[dict]:
+def build_messages(
+    chat: dict,
+    skills: list[dict],
+    settings: dict,
+    user_text: str,
+    image: str = "",
+    context: str = "",
+) -> list[dict]:
+    """Prompt for one turn.
+
+    ``context`` is attached-document text; it only rides on the live message
+    (the stored chat keeps a short marker). ``image`` is a data URL and turns
+    the live message into OpenAI-style content parts for a vision model.
+    """
     system = BASE_SYSTEM
     if settings.get("system_extra"):
         system += "\n" + settings["system_extra"]
@@ -346,7 +359,18 @@ def build_messages(chat: dict, skills: list[dict], settings: dict, user_text: st
     messages = [{"role": "system", "content": system}]
     for message in chat.get("messages", [])[-40:]:
         messages.append({"role": message["role"], "content": message["content"]})
-    messages.append({"role": "user", "content": user_text})
+
+    live = user_text
+    if context:
+        live = f"Attached file content:\n```\n{context}\n```\n\n{user_text}"
+    if image:
+        content: object = [
+            {"type": "text", "text": live},
+            {"type": "image_url", "image_url": {"url": image}},
+        ]
+    else:
+        content = live
+    messages.append({"role": "user", "content": content})
     return messages
 
 

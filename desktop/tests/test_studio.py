@@ -8,12 +8,15 @@ No model and no network: a tiny stub server stands in for the OpenAI API.
 
 from __future__ import annotations
 
+import base64
+import io
 import json
 import os
 import sys
 import tempfile
 import threading
 import unittest
+import zipfile
 from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,6 +35,7 @@ from studio.chat import (  # noqa: E402
     test_endpoint,
 )
 from studio import pull
+from studio.attach import MAX_FILE_BYTES, AttachError, extract  # noqa: E402
 from studio.machine import setup_checks  # noqa: E402
 from studio.secret import PLAIN_PREFIX, protect, unprotect  # noqa: E402
 from studio.skills import SkillError, SkillStore, extract_skills, prompt_block  # noqa: E402
@@ -287,6 +291,36 @@ class ServerSecurityTests(unittest.TestCase):
         conn.close()
         return res, body
 
+    def _post(self, path, body, headers=None):
+        conn = self.http.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        payload = json.dumps(body).encode("utf-8")
+        sent = {"Content-Type": "application/json", "X-Studio-Token": "test-token"}
+        sent.update(headers or {})
+        conn.request("POST", path, body=payload, headers=sent)
+        res = conn.getresponse()
+        data = res.read()
+        conn.close()
+        return res, data
+
+    def test_attach_route_extracts_text(self):
+        payload = base64.b64encode(b"hello doc").decode("ascii")
+        res, body = self._post("/api/attach", {"name": "notes.txt", "data": payload})
+        self.assertEqual(res.status, 200)
+        self.assertEqual(json.loads(body)["text"], "hello doc")
+
+    def test_attach_route_needs_the_token(self):
+        res, _ = self._post("/api/attach", {"name": "a.txt", "data": ""}, headers={"X-Studio-Token": "nope"})
+        self.assertEqual(res.status, 403)
+
+    def test_chat_rejects_a_fake_image(self):
+        _, body = self._post("/api/chats", {})
+        chat = json.loads(body)["chat"]
+        res, body = self._post(
+            "/api/chat", {"chat_id": chat["id"], "text": "hi", "image": "javascript:alert(1)"}
+        )
+        self.assertEqual(res.status, 400)
+        self.assertIn(b"picture", body)
+
     def test_foreign_host_is_refused(self):
         res, _ = self._get("/", headers={"Host": "evil.example"})
         self.assertEqual(res.status, 403)
@@ -323,6 +357,84 @@ class SetupCheckTests(unittest.TestCase):
             self.assertTrue(item["detail"])
         self.assertEqual(result["total"], len(result["checks"]))
         self.assertLessEqual(result["ready"], result["total"])
+
+
+class AttachTests(unittest.TestCase):
+    def _zip(self, files: dict) -> bytes:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            for name, data in files.items():
+                zf.writestr(name, data)
+        return buf.getvalue()
+
+    def test_text_file(self):
+        self.assertEqual(extract("notes.md", b"# Title\nbody"), "# Title\nbody")
+
+    def test_docx_paragraphs(self):
+        doc = (
+            b'<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            b"<w:body><w:p><w:r><w:t>Hello Word</w:t></w:r></w:p>"
+            b"<w:p><w:r><w:t>Second </w:t></w:r><w:r><w:t>line</w:t></w:r></w:p></w:body></w:document>"
+        )
+        text = extract("a.docx", self._zip({"word/document.xml": doc}))
+        self.assertEqual(text, "Hello Word\nSecond line")
+
+    def test_xlsx_sheets(self):
+        shared = (
+            b'<?xml version="1.0"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            b"<si><t>Name</t></si><si><t>Score</t></si></sst>"
+        )
+        sheet = (
+            b'<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            b'<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>'
+            b'<row r="2"><c r="A2" t="inlineStr"><is><t>Rana</t></is></c><c r="B2"><v>42</v></c></row>'
+            b"</sheetData></worksheet>"
+        )
+        wb = (
+            b'<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            b'<sheets><sheet name="Scores" sheetId="1"/></sheets></workbook>'
+        )
+        text = extract(
+            "b.xlsx",
+            self._zip(
+                {
+                    "xl/sharedStrings.xml": shared,
+                    "xl/workbook.xml": wb,
+                    "xl/worksheets/sheet1.xml": sheet,
+                }
+            ),
+        )
+        self.assertIn("## Scores", text)
+        self.assertIn("Name\tScore", text)
+        self.assertIn("Rana\t42", text)
+
+    def test_pptx_slides(self):
+        slide = (
+            b'<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+            b'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+            b"<p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Title here</a:t></a:r></a:p>"
+            b"<a:p><a:r><a:t>Bullet</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>"
+        )
+        text = extract("c.pptx", self._zip({"ppt/slides/slide1.xml": slide}))
+        self.assertIn("## Slide 1", text)
+        self.assertIn("Title here", text)
+        self.assertIn("Bullet", text)
+
+    def test_unsupported_suffix_is_refused(self):
+        with self.assertRaises(AttachError):
+            extract("archive.zip", b"PK\x03\x04")
+
+    def test_pdf_is_refused_honestly(self):
+        with self.assertRaises(AttachError):
+            extract("doc.pdf", b"%PDF-1.4")
+
+    def test_size_cap(self):
+        with self.assertRaises(AttachError):
+            extract("big.txt", b"x" * (MAX_FILE_BYTES + 1))
+
+    def test_broken_docx_is_refused(self):
+        with self.assertRaises(AttachError):
+            extract("broken.docx", b"not a zip")
 
 
 class StreamRouteTests(StubServerCase):
@@ -408,6 +520,20 @@ class MessagesTests(unittest.TestCase):
     def test_no_skills_no_block(self):
         messages = build_messages({"messages": []}, [], {}, "hi")
         self.assertNotIn("Skills this user", messages[0]["content"])
+
+    def test_image_makes_content_parts(self):
+        data_url = "data:image/png;base64,AAAA"
+        messages = build_messages({"messages": []}, [], {}, "look", image=data_url)
+        parts = messages[-1]["content"]
+        self.assertEqual(parts[0], {"type": "text", "text": "look"})
+        self.assertEqual(parts[1]["image_url"]["url"], data_url)
+
+    def test_context_rides_on_the_live_message_only(self):
+        chat = {"messages": [{"role": "user", "content": "earlier"}]}
+        messages = build_messages(chat, [], {}, "summarize", context="a,b\n1,2")
+        self.assertIn("Attached file content", messages[-1]["content"])
+        self.assertTrue(messages[-1]["content"].endswith("summarize"))
+        self.assertEqual(messages[1]["content"], "earlier")
 
 
 class ClientTests(StubServerCase):

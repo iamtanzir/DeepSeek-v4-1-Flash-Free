@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## [1.9.0] - 2026-12-21
+
+### Added
+- **Attachments in the chat**: attach a document (Word DOCX, Excel XLSX, PowerPoint PPTX, or any text/code file, up to 4 MB) and it is read on this PC by `studio/attach.py` (standard library: the Office XML inside the zip container) and sent with the next message as text; attach a picture (PNG/JPEG/WebP/GIF) and it is sent as an OpenAI-style image part, so vision models can read it. The saved chat keeps a short marker (`[image]`, `[file: name]`) instead of the bytes.
+- **Code blocks in answers**: fenced code from the model renders as a block with its language and a **Copy** button. Only `textContent` is used, so model output cannot inject HTML.
+- **Jina AI preset** in Connections (`https://api.jina.ai/v1`, model `jina-vlm`): their 2.4B vision-language model speaks the OpenAI API and has a free key. Their `jina-decision-v1` is a separate decision endpoint (`/v1/decisions`), not a chat model, so it is documented but not wired into chat.
+- `POST /api/attach` (token-guarded, 8 MB body cap) with per-route body limits; pictures are validated as data URLs (PNG/JPEG/WebP/GIF, about 3 MB).
+
 ## [1.8.0] - 2026-12-21
 
 ### Added

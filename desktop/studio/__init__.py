@@ -7,7 +7,7 @@ ask it to inspect or download from, and to the localhost ports it probes.
 """
 
 APP_NAME = "Tanzir AI Studio"
-APP_VERSION = "1.8.0"
+APP_VERSION = "1.9.0"
 PUBLISHER = "Tanzir Ahmed"
 LICENSE = "MIT"
 __all__ = ["APP_NAME", "APP_VERSION", "PUBLISHER", "LICENSE"]

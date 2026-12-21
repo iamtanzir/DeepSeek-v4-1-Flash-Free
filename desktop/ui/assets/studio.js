@@ -40,6 +40,8 @@ const state = {
   streamAbort: null,
   testModels: [],
   connLive: null,
+  attachment: null,
+  image: null,
 };
 
 /* ----------------------------- utilities ----------------------------- */
@@ -865,13 +867,61 @@ function renderChat() {
     const who = document.createElement("span");
     who.className = "msg-k";
     who.textContent = message.role === "user" ? "You" : activeModel() || "Model";
-    const body = document.createElement("p");
+    const body = document.createElement("div");
     body.className = "msg-body";
-    body.textContent = message.content;
+    renderMessageBody(body, message.content);
     row.append(who, body);
     log.append(row);
   }
   log.scrollTop = log.scrollHeight;
+}
+
+/* Plain text plus fenced code blocks, each with a Copy button.
+   Only textContent is used, so model output can never inject HTML. */
+function renderMessageBody(el, content) {
+  el.textContent = "";
+  const parts = String(content || "").split("```");
+  parts.forEach((part, index) => {
+    if (index % 2 === 1) {
+      let body = part.replace(/^\n/, "");
+      let lang = "";
+      const firstBreak = body.indexOf("\n");
+      if (firstBreak > 0) {
+        const candidate = body.slice(0, firstBreak).trim();
+        if (/^[A-Za-z0-9+#._-]{1,24}$/.test(candidate)) {
+          lang = candidate;
+          body = body.slice(firstBreak + 1);
+        }
+      }
+      const block = document.createElement("div");
+      block.className = "code-block";
+      const bar = document.createElement("div");
+      bar.className = "code-bar";
+      const label = document.createElement("span");
+      label.textContent = lang || "code";
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "code-copy";
+      copy.textContent = "Copy";
+      const code = document.createElement("code");
+      code.textContent = body.replace(/\n$/, "");
+      copy.addEventListener("click", async () => {
+        const ok = await copyText(code.textContent);
+        copy.textContent = ok ? "Copied" : "Copy failed";
+        window.setTimeout(() => { copy.textContent = "Copy"; }, 1600);
+      });
+      bar.append(label, copy);
+      const pre = document.createElement("pre");
+      pre.append(code);
+      block.append(bar, pre);
+      el.append(block);
+    } else if (part.trim()) {
+      const p = document.createElement("p");
+      p.className = "msg-text";
+      p.textContent = part;
+      el.append(p);
+    }
+  });
 }
 
 function setChatStatus(text, tone = "") {
@@ -1031,6 +1081,87 @@ async function checkChatConnection() {
   }
 }
 
+function renderAttachments() {
+  const box = $("#attachments");
+  if (!box) return;
+  box.textContent = "";
+  const items = [];
+  if (state.attachment) {
+    items.push({
+      kind: "file",
+      label: `${state.attachment.name} · ${state.attachment.text.length.toLocaleString()} chars`,
+    });
+  }
+  if (state.image) {
+    items.push({ kind: "image", label: state.image.name, thumb: state.image.dataUrl });
+  }
+  box.hidden = !items.length;
+  for (const item of items) {
+    const chip = document.createElement("span");
+    chip.className = "attachment";
+    chip.dataset.kind = item.kind;
+    if (item.thumb) {
+      const img = document.createElement("img");
+      img.src = item.thumb;
+      img.alt = "";
+      chip.append(img);
+    }
+    const label = document.createElement("span");
+    label.textContent = item.label;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "attachment-del";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", `Remove ${item.label}`);
+    remove.addEventListener("click", () => {
+      if (item.kind === "file") state.attachment = null;
+      else state.image = null;
+      renderAttachments();
+    });
+    chip.append(label, remove);
+    box.append(chip);
+  }
+}
+
+function readBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",", 2)[1] || "");
+    reader.onerror = () => reject(reader.error || new Error("Could not read the file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function attachDocument(file) {
+  if (file.size > 4 * 1024 * 1024) {
+    toast("Keep attachments under 4 MB.", "bad");
+    return;
+  }
+  try {
+    const data = await readBase64(file);
+    const res = await api("/api/attach", { method: "POST", body: { name: file.name, data } });
+    state.attachment = { name: res.name, text: res.text };
+    renderAttachments();
+    toast(`${res.name}: ${res.chars.toLocaleString()} characters ready.`, "good");
+  } catch (error) {
+    toast(error.message, "bad");
+  }
+}
+
+function attachPicture(file) {
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type) || file.size > 3 * 1024 * 1024) {
+    toast("A picture must be PNG, JPEG, WebP or GIF under 3 MB.", "bad");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.image = { name: file.name, dataUrl: String(reader.result) };
+    renderAttachments();
+  };
+  reader.onerror = () => toast("Could not read the picture.", "bad");
+  reader.readAsDataURL(file);
+}
+
 async function reloadChat(chatId) {
   try {
     const fresh = await api(`/api/chat?id=${encodeURIComponent(chatId)}`);
@@ -1056,11 +1187,18 @@ async function sendChat(text) {
   if (stopBtn) stopBtn.hidden = false;
   setChatStatus("Waiting for the model server…");
 
+  const attachment = state.attachment;
+  const image = state.image;
+
   const chat = await ensureChat();
   if (input) input.value = "";
+  state.attachment = null;
+  state.image = null;
+  renderAttachments();
 
   // show both messages immediately, even if the server then fails
-  state.chat.messages.push({ role: "user", content: clean });
+  const marker = (image ? " [image]" : "") + (attachment ? ` [file: ${attachment.name}]` : "");
+  state.chat.messages.push({ role: "user", content: clean + marker });
   const live = { role: "assistant", content: "" };
   state.chat.messages.push(live);
   renderChat();
@@ -1078,6 +1216,9 @@ async function sendChat(text) {
         chat_id: chat.id,
         text: clean,
         use_skills: $("#use-skills") ? $("#use-skills").checked : true,
+        image: image ? image.dataUrl : "",
+        file_text: attachment ? attachment.text : "",
+        file_name: attachment ? attachment.name : "",
       }),
     });
     if (!res.ok) {
@@ -1611,6 +1752,19 @@ function init() {
 
   $("#stop")?.addEventListener("click", () => {
     if (state.streamAbort) state.streamAbort.abort();
+  });
+
+  $("#attach-file")?.addEventListener("click", () => $("#file-input")?.click());
+  $("#attach-image")?.addEventListener("click", () => $("#image-input")?.click());
+  $("#file-input")?.addEventListener("change", (event) => {
+    const files = [...(event.target.files || [])];
+    event.target.value = "";
+    if (files.length) attachDocument(files[0]);
+  });
+  $("#image-input")?.addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (file) attachPicture(file);
   });
 
   setGreeting();

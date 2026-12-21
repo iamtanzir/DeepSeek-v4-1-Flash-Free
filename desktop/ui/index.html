@@ -120,9 +120,15 @@
       </div>
 
       <form class="composer" id="chat-form">
+        <div class="attachments" id="attachments" hidden></div>
         <label class="sr-only" for="chat-input">Message</label>
         <textarea id="chat-input" rows="3" placeholder="Message your local model… Enter to send, Shift+Enter for a new line."></textarea>
         <div class="composer-bar">
+          <input id="file-input" type="file" hidden multiple
+            accept=".txt,.md,.markdown,.csv,.tsv,.json,.jsonl,.log,.xml,.html,.css,.js,.mjs,.ts,.jsx,.tsx,.py,.sh,.ps1,.bat,.cmd,.ini,.cfg,.toml,.yaml,.yml,.sql,.rs,.go,.java,.c,.h,.cpp,.hpp,.rb,.php,.docx,.xlsx,.pptx" />
+          <input id="image-input" type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" />
+          <button class="btn btn-ghost btn-small" type="button" id="attach-file" title="Attach a document: Word, Excel, PowerPoint or text">+ File</button>
+          <button class="btn btn-ghost btn-small" type="button" id="attach-image" title="Attach a picture (the model must read images)">+ Picture</button>
           <label class="picker">
             <span class="sr-only">Model</span>
             <select id="model-picker" aria-label="Model"></select>
@@ -202,6 +208,11 @@
             <span class="dot" data-state="unknown" data-preset-dot="freellmapi"></span>
             <span class="preset-main"><strong>FreeLLMAPI</strong><small class="mono">127.0.0.1:3001/v1 · unified key from its dashboard</small></span>
             <span class="preset-state mono" data-preset-state="freellmapi">Not checked</span>
+          </button>
+          <button class="preset" type="button" data-preset="jina" data-base="https://api.jina.ai/v1" data-model="jina-vlm" aria-pressed="false">
+            <span class="dot" data-state="unknown" data-preset-dot="jina"></span>
+            <span class="preset-main"><strong>Jina AI</strong><small class="mono">api.jina.ai/v1 · jina-vlm reads pictures · free key</small></span>
+            <span class="preset-state mono" data-preset-state="jina">Needs a key</span>
           </button>
           <button class="preset" type="button" data-preset="custom" aria-pressed="false">
             <span class="dot" data-state="unknown" data-preset-dot="custom"></span>

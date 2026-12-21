@@ -6,6 +6,7 @@ injected into the page, so another local page cannot drive the downloader.
 
 from __future__ import annotations
 
+import base64
 import hmac
 import json
 import mimetypes
@@ -23,6 +24,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import APP_NAME, APP_VERSION, LICENSE, PUBLISHER
+from .attach import MAX_TEXT_CHARS, AttachError, extract
 from .catalog import CATALOG, QUICK_REPOS
 from .chat import (
     ChatError,
@@ -57,6 +59,22 @@ ENDPOINTS = [
     {"key": "lorea", "name": "LOREA", "url": "http://127.0.0.1:8080/v1/models", "port": "8080"},
     {"key": "n8n", "name": "n8n", "url": "http://127.0.0.1:5678/healthz", "port": "5678"},
 ]
+
+# Request bodies differ by route: attachments and pictures are large, the rest is small.
+BODY_LIMITS = {
+    "/api/attach": 8_000_000,
+    "/api/chat": 6_000_000,
+    "/api/chat/stream": 6_000_000,
+}
+DEFAULT_BODY_LIMIT = 1_000_000
+
+IMAGE_PREFIXES = (
+    "data:image/png;base64,",
+    "data:image/jpeg;base64,",
+    "data:image/webp;base64,",
+    "data:image/gif;base64,",
+)
+MAX_IMAGE_CHARS = 4_500_000
 
 
 def probe_one(endpoint: dict) -> dict:
@@ -170,15 +188,24 @@ class StudioHandler(BaseHTTPRequestHandler):
         token = self.headers.get("X-Studio-Token") or ""
         return bool(token) and hmac.compare_digest(token, self.server.token)
 
-    def _body(self) -> dict:
+    def _body(self, limit: int = DEFAULT_BODY_LIMIT) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
-        if length <= 0 or length > 1_000_000:
+        if length <= 0 or length > limit:
             raise ValueError("Expected a JSON body.")
         raw = self.rfile.read(length)
         data = json.loads(raw.decode("utf-8"))
         if not isinstance(data, dict):
             raise ValueError("Expected a JSON object.")
         return data
+
+    def _clean_image(self, raw) -> str:
+        """A picture as an OpenAI-style data URL, or '' when none is sent."""
+        image = str(raw or "").strip()
+        if not image:
+            return ""
+        if not image.startswith(IMAGE_PREFIXES) or len(image) > MAX_IMAGE_CHARS:
+            raise ValueError("A picture must be a PNG, JPEG, WebP or GIF under about 3 MB.")
+        return image
 
     def _host_ok(self) -> bool:
         """Only answer requests addressed to this machine (defends against DNS rebinding)."""
@@ -216,7 +243,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._error("Missing studio token.", 403)
             return
         try:
-            data = self._body()
+            data = self._body(BODY_LIMITS.get(parsed.path, DEFAULT_BODY_LIMIT))
         except (ValueError, json.JSONDecodeError) as exc:
             self._error(str(exc) or "Invalid JSON.")
             return
@@ -245,6 +272,21 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._json({"settings": self.server.settings.update(data)})
             except ChatError as exc:
                 self._error(str(exc))
+            return
+
+        if parsed.path == "/api/attach":
+            name = str(data.get("name") or "file")[:160]
+            try:
+                blob = base64.b64decode(str(data.get("data") or ""), validate=True)
+            except ValueError:
+                self._error("data must be base64.")
+                return
+            try:
+                text = extract(name, blob)
+            except AttachError as exc:
+                self._error(str(exc))
+                return
+            self._json({"name": name, "chars": len(text), "text": text})
             return
 
         if parsed.path == "/api/settings/test":
@@ -422,6 +464,14 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._error("Keep one message under 8000 characters.")
             return
 
+        try:
+            image = self._clean_image(data.get("image"))
+        except ValueError as exc:
+            self._error(str(exc))
+            return
+        context = str(data.get("file_text") or "")[:MAX_TEXT_CHARS]
+        file_name = str(data.get("file_name") or "")[:120]
+
         settings = self.server.settings.raw()
         try:
             chat = self.server.chats.get(str(data.get("chat_id") or ""))
@@ -429,10 +479,11 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._error(str(exc), 404)
             return
 
-        chat = self.server.chats.append(chat["id"], "user", text)
+        marker = (" [image]" if image else "") + (f" [file: {file_name}]" if context else "")
+        chat = self.server.chats.append(chat["id"], "user", text + marker)
         use_skills = data.get("use_skills") is not False
         skills = self.server.skills.for_prompt(settings["model"]) if use_skills else []
-        messages = build_messages(chat, skills, settings, text)
+        messages = build_messages(chat, skills, settings, text, image=image, context=context)
         try:
             reply = chat_completion(settings["base_url"], settings["api_key"], settings["model"], messages)
         except ChatError as exc:
@@ -475,6 +526,14 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._error("Keep one message under 8000 characters.")
             return
 
+        try:
+            image = self._clean_image(data.get("image"))
+        except ValueError as exc:
+            self._error(str(exc))
+            return
+        context = str(data.get("file_text") or "")[:MAX_TEXT_CHARS]
+        file_name = str(data.get("file_name") or "")[:120]
+
         settings = self.server.settings.raw()
         try:
             chat = self.server.chats.get(str(data.get("chat_id") or ""))
@@ -482,10 +541,11 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._error(str(exc), 404)
             return
 
-        chat = self.server.chats.append(chat["id"], "user", text)
+        marker = (" [image]" if image else "") + (f" [file: {file_name}]" if context else "")
+        chat = self.server.chats.append(chat["id"], "user", text + marker)
         use_skills = data.get("use_skills") is not False
         skills = self.server.skills.for_prompt(settings["model"]) if use_skills else []
-        messages = build_messages(chat, skills, settings, text)
+        messages = build_messages(chat, skills, settings, text, image=image, context=context)
 
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
